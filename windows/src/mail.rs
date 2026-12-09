@@ -1,7 +1,7 @@
 //! The part of an email that write leaves alone: the signature block and the quoted message
 //! under a reply. Nothing there is underlined, listed, previewed or changed.
 //!
-//! Direct Windows port of `app/src/mail.rs`.
+//! Direct Windows port of `macos/src/mail.rs`.
 
 use std::sync::Mutex;
 

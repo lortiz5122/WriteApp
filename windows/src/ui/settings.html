@@ -8,13 +8,13 @@
 <style>
   :root {
     --bg: #FFFFFF;
-    --ink: #1C1C1C;
-    --tab-grey: #555555;
-    --desc-grey: #6B6B6B;
-    --rule: #E4E4E7;
-    --green: #367C6F;
-    --green-hover: #2C675C;
-    --off-track: #C4C4C4;
+    --ink: #1B1F29;
+    --tab-grey: #5C626E;
+    --desc-grey: #6A707C;
+    --rule: #E7E9EE;
+    --green: #11A683;
+    --green-hover: #0E8F70;
+    --off-track: #CFD4DC;
   }
 
   * {
@@ -61,9 +61,35 @@
     margin-bottom: 4px;
   }
 
-  h1 {
+  .head-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0 0 18px 0;
-    font-size: 27px;
+  }
+  .head-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(17, 166, 131, 0.28);
+  }
+  .head-badge svg {
+    width: 16px;
+    height: 16px;
+    stroke: #FFFFFF;
+    fill: none;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  h1 {
+    margin: 0;
+    font-size: 25px;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--ink);
@@ -216,7 +242,7 @@
     white-space: nowrap;
   }
   .link-btn:hover {
-    background: rgba(54, 124, 111, 0.10);
+    background: rgba(17, 166, 131, 0.11);
   }
 
   select.picker {
@@ -234,7 +260,7 @@
   }
   select.picker:focus {
     border-color: var(--green);
-    box-shadow: 0 0 0 2.5px rgba(54, 124, 111, 0.15);
+    box-shadow: 0 0 0 2.5px rgba(17, 166, 131, 0.16);
   }
 
   .inline-editor {
@@ -257,7 +283,7 @@
   }
   .text-input:focus {
     border-color: var(--green);
-    box-shadow: 0 0 0 2.5px rgba(54, 124, 111, 0.14);
+    box-shadow: 0 0 0 2.5px rgba(17, 166, 131, 0.15);
   }
   .btn-save {
     appearance: none;
@@ -304,8 +330,8 @@
     padding: 8px 11px;
     border-radius: 7px;
     font-size: 12px;
-    background: rgba(54, 124, 111, 0.10);
-    color: #1F5B4F;
+    background: rgba(17, 166, 131, 0.11);
+    color: #0B6B54;
   }
   .status-toast.err {
     background: rgba(237, 138, 129, 0.18);
@@ -322,7 +348,12 @@
 <div class="wrap">
   <div class="top">
     <div class="ver" id="ver">write (0.1.0)</div>
-    <h1>Settings</h1>
+    <div class="head-row">
+      <span class="head-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4.5 7.5L8.2 17.5L12 10.2L15.8 17.5L19.5 7.5"/></svg>
+      </span>
+      <h1>Settings</h1>
+    </div>
     <div class="tabs" id="tabs">
       <button class="tab active" data-tab="0">Customization</button>
       <button class="tab" data-tab="1">Account</button>

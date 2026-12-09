@@ -4,7 +4,7 @@ Native Rust Windows 11 port of `write` — a system-wide writing assistant with 
 a draggable floating pill and selection button, a docked Assistant panel, and a Grammarly-style
 Settings window.
 
-All macOS files live under `app/`, and every Windows source file, build script, test harness,
+All macOS files live under `macos/`, and every Windows source file, build script, test harness,
 and `.msi` installer definition lives under `windows/`.
 
 ## Features (macOS Parity)
@@ -15,7 +15,7 @@ and `.msi` installer definition lives under `windows/`.
   `pwsh.exe`, etc.) and never reads password fields.
 - **Offline engine:** built-in Windows `ISpellChecker` COM API (`en-US`, sharing Windows' native
   user dictionary for *Add to dictionary*), built-in grammar/clarity/delivery/engagement checks,
-  and the repo's shared 93-rule `app/src/ruleset.json`.
+  and the repo's shared 93-rule `macos/src/ruleset.json`.
 - **AI backends:** supports all four backends from macOS `write` — **Experiential gateway**
   (`gemini-4-neon`, key stored in Windows Credential Manager `io.write.app.experiential` or
   `WRITE_EXPLABS_API_KEY` / `EXPLABS_API_KEY`), **Anthropic Messages API**, local **`agy` CLI**

@@ -1,9 +1,9 @@
 .DS_Store
-app/target/
-app/dist/
-app/icon/writ.iconset/
-app/icon/*.png
-!app/icon/icon.png
+macos/target/
+macos/dist/
+macos/icon/writ.iconset/
+macos/icon/*.png
+!macos/icon/icon.png
 ptest/
 .venv/
 *.log

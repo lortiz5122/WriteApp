@@ -150,6 +150,20 @@ def main():
     ver = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=10)
     check("--version succeeds", ver.returncode == 0 and "write " in ver.stdout, ver.stdout.strip())
 
+    # Verify write.exe launches cleanly from another working directory (no WebView2Loader.dll error)
+    ver_sys32 = subprocess.run(
+        [str(exe), "--version"],
+        cwd=r"C:\Windows\System32",
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    check(
+        "--version succeeds from C:\\Windows\\System32 (no DLL error)",
+        ver_sys32.returncode == 0 and "write " in ver_sys32.stdout,
+        ver_sys32.stdout.strip(),
+    )
+
     # Verify Start Menu shortcut and HKCU Run startup registry entry
     start_menu = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "write" / "write.lnk"
     check("Start Menu shortcut installed", start_menu.is_file(), str(start_menu))

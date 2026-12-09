@@ -8,27 +8,30 @@
 <style>
   :root {
     --bg: #FFFFFF;
-    --surface: #F6F7F8;
-    --surface-hover: #EEF1F3;
-    --ink: #1E2025;
-    --muted: #6B6E76;
-    --subtle: #8C9099;
-    --divider: #E6E7EA;
-    --divider-strong: #D9D9D9;
-    --accent: #367C6F;
-    --accent-hover: #2C675C;
-    --accent-soft: rgba(54, 124, 111, 0.11);
-    --cat-0: #ED8A81;
-    --cat-0-bg: rgba(237, 138, 129, 0.22);
-    --cat-1: #3D98E5;
-    --cat-1-bg: rgba(61, 152, 229, 0.20);
-    --cat-2: #F4C14E;
-    --cat-2-bg: rgba(244, 193, 78, 0.24);
-    --cat-3: #8CD15F;
-    --cat-3-bg: rgba(140, 209, 95, 0.22);
-    --chip-bg: #F0F1F3;
-    --chip-hover: #E4E6EA;
-    --link: #2961CC;
+    --surface: #F7F8FA;
+    --surface-hover: #EEF1F4;
+    --ink: #1B1F29;
+    --ink-soft: #373D49;
+    --muted: #6A707C;
+    --subtle: #8C929E;
+    --divider: #E7E9EE;
+    --border-chip: #D7DBE3;
+    --teal: #11A683;
+    --teal-hover: #0E8F70;
+    --teal-active: #0B7A5F;
+    --teal-pill-bg: #DDF6EE;
+    --teal-pill-border: #5AC9AA;
+    --teal-soft: rgba(17, 166, 131, 0.11);
+    --cat-0: #E55353;
+    --cat-1: #2F80ED;
+    --cat-2: #E5A024;
+    --cat-3: #11A683;
+    --del-red: #C9302C;
+    --del-bg: #FEF1F1;
+    --ins-teal: #0B7A5F;
+    --ins-bg: #E8F8F3;
+    --card-shadow: 0 4px 16px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.04);
+    --card-shadow-sm: 0 2px 8px rgba(16, 24, 40, 0.05), 0 1px 2px rgba(16, 24, 40, 0.03);
   }
 
   * {
@@ -61,17 +64,133 @@
     width: 100%;
     height: 100%;
     background: var(--bg);
+    position: relative;
+  }
+
+  .main-col {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* Minimal top-left close button + brand header */
+  .top-chrome {
+    padding: 10px 14px 2px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .btn-close {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #6B7280;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn-close:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .btn-close svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .word-pill {
+    font-size: 11.5px;
+    color: var(--subtle);
+    font-weight: 500;
+  }
+
+  .brand-row {
+    padding: 6px 16px 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(17, 166, 131, 0.28);
+  }
+  .brand-badge svg {
+    width: 15px;
+    height: 15px;
+    stroke: #FFFFFF;
+    fill: none;
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .brand-name {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .btn-fixall {
+    appearance: none;
+    background: #FFFFFF;
+    color: var(--teal);
+    border: 1.5px solid var(--teal);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, transform 80ms ease;
+    white-space: nowrap;
+  }
+  .btn-fixall:hover {
+    background: var(--teal-soft);
+  }
+  .btn-fixall:active {
+    transform: translateY(1px);
   }
 
   .main {
     flex: 1;
     min-width: 0;
-    height: 100%;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     background: var(--bg);
   }
-
   .main::-webkit-scrollbar {
     width: 6px;
   }
@@ -79,154 +198,179 @@
     background: transparent;
   }
   .main::-webkit-scrollbar-thumb {
-    background: rgba(30, 32, 37, 0.16);
+    background: rgba(27, 31, 41, 0.14);
     border-radius: 3px;
   }
   .main::-webkit-scrollbar-thumb:hover {
-    background: rgba(30, 32, 37, 0.28);
+    background: rgba(27, 31, 41, 0.25);
   }
 
-  /* Right vertical icon rail (56px, exact macOS Grammarly layout) */
-  .rail {
-    width: 56px;
-    flex-shrink: 0;
-    height: 100%;
-    border-left: 1px solid var(--divider);
-    background: #FAFAFB;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 8px 0;
-    gap: 2px;
-    overflow-y: auto;
-    overflow-x: hidden;
+  /* Writing quality header + progress bar */
+  .quality-block {
+    padding: 2px 16px 14px 16px;
   }
-  .rail::-webkit-scrollbar {
-    width: 0;
-  }
-
-  .rail-btn {
-    position: relative;
-    width: 38px;
-    height: 36px;
-    border: none;
-    border-radius: 9px;
-    background: transparent;
-    color: #565B65;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 120ms ease, color 120ms ease;
-    flex-shrink: 0;
-  }
-  .rail-btn:hover {
-    background: #ECEEF1;
-    color: var(--ink);
-  }
-  .rail-btn.active {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .rail-btn svg {
-    width: 18px;
-    height: 18px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  /* Floating tooltip for rail icons */
-  .tooltip {
-    position: fixed;
-    right: 64px;
-    max-width: 240px;
-    background: #23252A;
-    color: #F7F8FA;
-    font-size: 12px;
-    line-height: 1.38;
-    padding: 7px 10px;
-    border-radius: 8px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    pointer-events: none;
-    opacity: 0;
-    transform: translateX(4px);
-    transition: opacity 110ms ease, transform 110ms ease;
-    z-index: 999;
-  }
-  .tooltip.show {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  .tooltip strong {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 1px;
-  }
-
-  /* Header row matching macOS Review suggestions screenshot */
-  .header {
+  .quality-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 16px 12px 16px;
-    gap: 10px;
+    margin-bottom: 8px;
   }
-  .header-left {
-    display: flex;
+  .quality-title {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-width: 0;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
   }
-  .title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .count-badge {
+  .info-icon {
+    width: 15px;
+    height: 15px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 21px;
-    height: 21px;
-    padding: 0 6px;
+    color: var(--subtle);
+    cursor: default;
+  }
+  .info-icon svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.7;
+  }
+  .quality-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal);
+    display: inline-flex;
+    align-items: center;
+  }
+  .quality-dash {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--teal);
+  }
+  .quality-track {
+    width: 100%;
+    height: 6px;
     border-radius: 999px;
-    background: #5F636B;
-    color: #FFFFFF;
+    background: #ECEEF2;
+    overflow: hidden;
+  }
+  .quality-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--teal);
+    transition: width 220ms ease;
+  }
+
+  /* Underlined Proofread / Strengthen writing tabs */
+  .mode-tabs {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .mode-tab {
+    position: relative;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 6px 0 10px 0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 120ms ease;
+  }
+  .mode-tab:hover {
+    color: var(--ink);
+  }
+  .mode-tab.active {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .mode-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.5px;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+
+  /* Rounded pill filter chips */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 16px 12px 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .filter-pill {
+    appearance: none;
+    border: 1px solid var(--border-chip);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    line-height: 1.25;
+  }
+  .filter-pill:hover {
+    background: var(--surface);
+    border-color: #C3C9D4;
+  }
+  .filter-pill.active {
+    background: #F4F6F9;
+    border-color: #9AA3B2;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #EEF0F4;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .pill-check {
+    color: #7E8591;
     font-size: 11.5px;
     font-weight: 700;
     line-height: 1;
   }
-
-  .btn-fixall {
-    appearance: none;
-    background: #FFFFFF;
-    color: var(--accent);
-    border: 1.5px solid var(--accent);
-    border-bottom-width: 2.5px;
-    border-radius: 7px;
-    padding: 5px 14px;
-    font-family: inherit;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 120ms ease, transform 80ms ease;
-    white-space: nowrap;
-  }
-  .btn-fixall:hover {
-    background: #F1F8F6;
-  }
-  .btn-fixall:active {
-    transform: translateY(1px);
+  .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
   }
 
   .sub-banner {
-    padding: 0 16px 10px 16px;
+    padding: 8px 16px 0 16px;
     font-size: 12px;
     color: var(--muted);
     display: flex;
@@ -236,160 +380,138 @@
   .btn-undo {
     border: none;
     background: transparent;
-    color: var(--accent);
+    color: var(--teal);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     padding: 2px 6px;
     border-radius: 5px;
   }
   .btn-undo:hover {
-    background: var(--accent-soft);
+    background: var(--teal-soft);
   }
 
-  /* 4-column Category Tabs matching macOS screenshot pixel-for-pixel */
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-bottom: 1px solid var(--divider-strong);
-    padding: 0 2px;
-  }
-  .tab {
-    position: relative;
-    appearance: none;
-    border: none;
-    background: transparent;
-    padding: 8px 4px 10px 4px;
-    cursor: pointer;
+  /* Suggestion cards stack */
+  .cards-list {
+    padding: 14px 16px 18px 16px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    font-family: inherit;
-    transition: background 120ms ease;
-  }
-  .tab:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 4px;
-    bottom: 6px;
-    width: 1px;
-    background: #EAEBEF;
-  }
-  .tab:hover {
-    background: #F8F9FA;
-  }
-  .tab-bar {
-    width: 38px;
-    height: 3.5px;
-    border-radius: 999px;
-    transition: opacity 120ms ease;
-  }
-  .tab-bar.dim {
-    opacity: 0.30;
-  }
-  .tab-label {
-    font-size: 11.5px;
-    font-weight: 500;
-    color: var(--muted);
-  }
-  .tab.active .tab-label {
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .tab.active::before {
-    content: "";
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    bottom: -1px;
-    height: 2.5px;
-    border-radius: 2px;
-    background: var(--accent);
+    gap: 12px;
   }
 
-  /* Category icon: soft pastel circle + solid dot */
-  .cat-dot {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+  .sug-card {
+    position: relative;
+    background: #FFFFFF;
+    border: 1px solid #EAECF0;
+    border-radius: 12px;
+    padding: 15px 16px;
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 140ms ease, border-color 140ms ease;
   }
-  .cat-dot i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: block;
-  }
-  .cat-0 { background: var(--cat-0-bg); }
-  .cat-0 i { background: var(--cat-0); }
-  .cat-1 { background: var(--cat-1-bg); }
-  .cat-1 i { background: var(--cat-1); }
-  .cat-2 { background: var(--cat-2-bg); }
-  .cat-2 i { background: var(--cat-2); }
-  .cat-3 { background: var(--cat-3-bg); }
-  .cat-3 i { background: var(--cat-3); }
 
-  /* Expanded suggestion card */
-  .card-expanded {
-    padding: 16px;
-    border-bottom: 1px solid var(--divider);
-  }
-  .card-meta {
+  .sug-card-collapsed {
+    background: #FFFFFF;
+    border: 1px solid #ECEEF2;
+    border-radius: 12px;
+    padding: 11px 14px;
+    box-shadow: var(--card-shadow-sm);
     display: flex;
     align-items: center;
     gap: 10px;
-    margin-bottom: 11px;
+    cursor: pointer;
+    transition: box-shadow 130ms ease, border-color 130ms ease, background 130ms ease;
+  }
+  .sug-card-collapsed:hover {
+    border-color: #D5DAE2;
+    box-shadow: var(--card-shadow);
+    background: #FCFDFE;
+  }
+  .sug-collapsed-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .sug-collapsed-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 1px;
+  }
+  .sug-collapsed-preview {
     font-size: 12.5px;
     color: var(--muted);
-  }
-  .card-meta .sep {
-    opacity: 0.6;
-    margin: 0 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  /* Inline sentence diff matching macOS screenshot */
-  .diff-text {
-    font-size: 14.5px;
-    line-height: 1.5;
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sparkle-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
     color: var(--ink);
-    margin: 0 0 8px 0;
+    letter-spacing: -0.01em;
+  }
+  .card-cat-tag {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--subtle);
+  }
+
+  /* Inline diff snippet */
+  .diff-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 10px 0;
     word-wrap: break-word;
     white-space: pre-wrap;
   }
   .diff-del {
-    color: #7E7E7E;
+    color: var(--del-red);
     text-decoration: line-through;
-    text-decoration-thickness: 1.3px;
+    text-decoration-color: rgba(201, 48, 44, 0.72);
+    text-decoration-thickness: 1.4px;
+    background: var(--del-bg);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .diff-del-space {
+    display: inline-block;
+    min-width: 9px;
+    height: 16px;
+    vertical-align: -2px;
+    border: 1.3px solid var(--del-red);
+    border-radius: 2px;
+    background: linear-gradient(125deg, transparent 44%, rgba(201, 48, 44, 0.6) 46%, rgba(201, 48, 44, 0.6) 54%, transparent 56%);
+    margin: 0 1px;
   }
   .diff-ins {
     font-weight: 700;
-    color: var(--ink);
-  }
-  .diff-ins-green {
-    font-weight: 700;
-    color: #1F5E52;
-    background: rgba(54, 124, 111, 0.12);
-    border-radius: 3px;
-    padding: 0 2px;
-  }
-  .diff-del-red {
-    color: #9A4842;
-    background: rgba(237, 138, 129, 0.18);
-    text-decoration: line-through;
-    border-radius: 3px;
-    padding: 0 2px;
+    color: var(--ins-teal);
+    background: var(--ins-bg);
+    border-radius: 4px;
+    padding: 0 3px;
   }
 
   .card-explain {
-    font-size: 12.5px;
+    font-size: 12px;
     color: var(--muted);
-    margin: 0 0 14px 0;
+    margin: 0 0 13px 0;
     line-height: 1.45;
   }
 
@@ -404,7 +526,7 @@
     appearance: none;
     border: none;
     border-radius: 7px;
-    background: var(--accent);
+    background: var(--teal);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 13px;
@@ -412,29 +534,32 @@
     padding: 7px 16px;
     cursor: pointer;
     transition: background 120ms ease, transform 80ms ease;
+    line-height: 1.25;
   }
   .btn-primary:hover {
-    background: var(--accent-hover);
+    background: var(--teal-hover);
   }
   .btn-primary:active {
+    background: var(--teal-active);
     transform: translateY(1px);
   }
 
   .btn-alt {
     appearance: none;
-    border: none;
+    border: 1px solid var(--border-chip);
     border-radius: 7px;
-    background: var(--chip-bg);
+    background: #FFFFFF;
     color: var(--ink);
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 600;
-    padding: 7px 12px;
+    padding: 6px 11px;
     cursor: pointer;
-    transition: background 120ms ease;
+    transition: background 120ms ease, border-color 120ms ease;
   }
   .btn-alt:hover {
-    background: var(--chip-hover);
+    background: var(--surface);
+    border-color: #BFC6D1;
   }
 
   .btn-ghost {
@@ -442,7 +567,7 @@
     border: none;
     border-radius: 7px;
     background: transparent;
-    color: var(--muted);
+    color: var(--ink-soft);
     font-family: inherit;
     font-size: 13px;
     font-weight: 500;
@@ -455,62 +580,198 @@
     color: var(--ink);
   }
 
+  .btn-more {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn-more:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .more-menu {
+    position: absolute;
+    right: 14px;
+    bottom: 48px;
+    min-width: 168px;
+    background: #FFFFFF;
+    border: 1px solid #E2E5EB;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(16, 24, 40, 0.14);
+    padding: 5px;
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .more-menu.open {
+    display: flex;
+  }
+  .more-menu button {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .more-menu button:hover {
+    background: var(--surface);
+  }
+
   .btn-link {
     appearance: none;
     border: none;
     background: transparent;
-    color: var(--link);
+    color: var(--teal);
     font-family: inherit;
     font-size: 12.5px;
-    font-weight: 500;
-    padding: 4px 6px;
+    font-weight: 600;
+    padding: 5px 7px;
     cursor: pointer;
-    border-radius: 5px;
+    border-radius: 6px;
   }
   .btn-link:hover {
-    background: rgba(41, 97, 204, 0.08);
+    background: var(--teal-soft);
   }
 
-  /* Collapsed suggestion row */
-  .card-row {
+  /* Category dot for collapsed rows / remaining items */
+  .cat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .cat-dot.sev-0 { background: var(--cat-0); }
+  .cat-dot.sev-1 { background: var(--cat-1); }
+  .cat-dot.sev-2 { background: var(--cat-2); }
+  .cat-dot.sev-3 { background: var(--cat-3); }
+
+  /* Right-side sleek Grammarly teal SVG icon rail */
+  .rail-wrap {
+    width: 54px;
+    flex-shrink: 0;
+    height: 100%;
+    border-left: 1px solid var(--divider);
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 12px 0;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .rail-wrap::-webkit-scrollbar {
+    width: 0;
+  }
+
+  .rail-btn {
+    position: relative;
+    width: 38px;
+    height: 36px;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--teal);
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--divider);
+    justify-content: center;
     cursor: pointer;
-    transition: background 110ms ease;
+    transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    flex-shrink: 0;
   }
-  .card-row:hover {
-    background: #F7F8FA;
+  .rail-btn:hover {
+    background: #EFFBF7;
+    border-color: rgba(17, 166, 131, 0.25);
   }
-  .card-row-body {
-    min-width: 0;
-    flex: 1;
+  .rail-btn.active {
+    background: var(--teal-pill-bg);
+    border-color: var(--teal-pill-border);
+    color: var(--teal-active);
+    box-shadow: 0 2px 6px rgba(17, 166, 131, 0.14);
   }
-  .card-row-title {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 2px;
-  }
-  .card-row-preview {
-    font-size: 13.5px;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .rail-btn svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  /* Generic page container for Ask AI, Humanizer, Tone, Preview, Rewrite, Advice */
+  /* Grammarly-style clean floating rail label pill */
+  .rail-tip {
+    position: fixed;
+    right: 60px;
+    background: rgba(255, 255, 255, 0.98);
+    color: var(--ink);
+    border: 1px solid #E4E7EC;
+    border-radius: 9px;
+    padding: 6px 11px;
+    box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(4px);
+    transition: opacity 110ms ease, transform 110ms ease;
+    z-index: 999;
+    text-align: right;
+    max-width: 220px;
+  }
+  .rail-tip.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .rail-tip-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .rail-tip-desc {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  /* Strengthen writing cards & secondary tool pages */
   .page {
-    padding: 16px;
+    padding: 12px 16px 20px 16px;
   }
   .page-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 6px;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
   }
   .page-sub {
     font-size: 12.5px;
@@ -526,9 +787,70 @@
     margin: 14px 0 8px 0;
   }
 
+  .tool-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px 20px 16px;
+  }
+  .tool-card {
+    background: #FFFFFF;
+    border: 1px solid #EAECF0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--card-shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    transition: box-shadow 130ms ease, border-color 130ms ease, background 130ms ease;
+  }
+  .tool-card:hover {
+    border-color: var(--teal-pill-border);
+    box-shadow: var(--card-shadow);
+    background: #FBFEFD;
+  }
+  .tool-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--teal-pill-bg);
+    color: var(--teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tool-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tool-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .tool-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tool-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
   .preview-box {
     background: var(--surface);
-    border: 1px solid #EAECEF;
+    border: 1px solid #EAECF0;
     border-radius: 10px;
     padding: 13px 14px;
     margin-bottom: 14px;
@@ -537,7 +859,7 @@
     color: var(--ink);
     white-space: pre-wrap;
     word-wrap: break-word;
-    max-height: 360px;
+    max-height: 340px;
     overflow-y: auto;
   }
 
@@ -551,17 +873,19 @@
   }
 
   .voice-card {
-    background: var(--surface);
-    border: 1px solid transparent;
-    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid #EAECF0;
+    border-radius: 12px;
     padding: 11px 13px;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
+    box-shadow: var(--card-shadow-sm);
     cursor: pointer;
-    transition: background 120ms ease, border-color 120ms ease;
+    transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
   }
   .voice-card:hover {
-    background: #EEF3F1;
-    border-color: rgba(54, 124, 111, 0.30);
+    background: #F7FDFB;
+    border-color: var(--teal-pill-border);
+    box-shadow: var(--card-shadow);
   }
   .voice-card-top {
     display: flex;
@@ -578,9 +902,9 @@
   .voice-badge {
     font-size: 10.5px;
     font-weight: 700;
-    color: var(--accent);
-    background: var(--accent-soft);
-    padding: 2px 7px;
+    color: var(--teal-active);
+    background: var(--teal-pill-bg);
+    padding: 2px 8px;
     border-radius: 999px;
   }
   .voice-desc {
@@ -594,18 +918,18 @@
     font-size: 13px;
     color: var(--ink);
     background: #FFFFFF;
-    border: 1.5px solid #D5D8DD;
-    border-radius: 8px;
+    border: 1.5px solid #D5D9E1;
+    border-radius: 9px;
     padding: 9px 11px;
     outline: none;
     transition: border-color 120ms ease, box-shadow 120ms ease;
   }
   .input-box:focus, .textarea-box:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(54, 124, 111, 0.14);
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(17, 166, 131, 0.15);
   }
   .textarea-box {
-    min-height: 78px;
+    min-height: 82px;
     resize: vertical;
     line-height: 1.45;
   }
@@ -627,19 +951,21 @@
   }
   .chip {
     appearance: none;
-    border: none;
-    border-radius: 7px;
-    background: var(--chip-bg);
-    color: var(--ink);
+    border: 1px solid var(--border-chip);
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--ink-soft);
     font-family: inherit;
     font-size: 12px;
     font-weight: 500;
-    padding: 6px 11px;
+    padding: 5px 11px;
     cursor: pointer;
-    transition: background 120ms ease;
+    transition: background 120ms ease, border-color 120ms ease;
   }
   .chip:hover {
-    background: var(--chip-hover);
+    background: var(--teal-pill-bg);
+    border-color: var(--teal-pill-border);
+    color: var(--teal-active);
   }
 
   .tone-row {
@@ -649,8 +975,8 @@
     margin-bottom: 14px;
   }
   .tone-emoji {
-    font-size: 24px;
-    width: 32px;
+    font-size: 23px;
+    width: 30px;
     text-align: center;
   }
   .tone-info {
@@ -659,7 +985,7 @@
   .tone-label-row {
     display: flex;
     justify-content: space-between;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     margin-bottom: 5px;
   }
@@ -669,20 +995,24 @@
     font-size: 12px;
   }
   .tone-track {
-    height: 5px;
-    background: #E7E9EC;
+    height: 6px;
+    background: #ECEEF2;
     border-radius: 999px;
     overflow: hidden;
   }
   .tone-fill {
     height: 100%;
-    background: var(--accent);
+    background: var(--teal);
     border-radius: 999px;
   }
 
   .advice-card {
-    padding: 10px 0;
-    border-bottom: 1px solid var(--divider);
+    background: #FFFFFF;
+    border: 1px solid #EAECF0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--card-shadow-sm);
   }
   .advice-title {
     font-size: 13.5px;
@@ -691,29 +1021,29 @@
   }
   .advice-reason {
     font-size: 12.5px;
-    color: var(--ink);
-    margin-bottom: 4px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
   }
   .advice-example {
     font-size: 12px;
     color: var(--muted);
     background: var(--surface);
-    padding: 6px 9px;
-    border-radius: 6px;
+    padding: 7px 10px;
+    border-radius: 7px;
   }
 
   .empty-state {
-    padding: 52px 24px;
+    padding: 46px 22px;
     text-align: center;
     color: var(--muted);
-    font-size: 13.5px;
+    font-size: 13px;
   }
   .empty-check {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--teal-pill-bg);
+    color: var(--teal);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -734,8 +1064,8 @@
   .spinner {
     width: 26px;
     height: 26px;
-    border: 2.5px solid #E3E6EA;
-    border-top-color: var(--accent);
+    border: 2.5px solid #E5E7EB;
+    border-top-color: var(--teal);
     border-radius: 50%;
     animation: spin 0.75s linear infinite;
   }
@@ -750,8 +1080,12 @@
   }
 
   .voice-result-card {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--divider);
+    background: #FFFFFF;
+    border: 1px solid #EAECF0;
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 11px;
+    box-shadow: var(--card-shadow-sm);
   }
   .voice-result-head {
     font-size: 13px;
@@ -761,35 +1095,61 @@
   .voice-result-note {
     font-size: 12px;
     color: var(--muted);
-    margin-bottom: 6px;
+    margin-bottom: 7px;
   }
 </style>
 </head>
 <body>
 <div class="shell">
-  <div class="main" id="main"></div>
-  <nav class="rail" id="rail"></nav>
+  <div class="main-col">
+    <div class="top-chrome">
+      <button class="btn-close" id="btn-close" title="Close panel" aria-label="Close">
+        <svg viewBox="0 0 16 16"><line x1="3.5" y1="3.5" x2="12.5" y2="12.5"/><line x1="12.5" y1="3.5" x2="3.5" y2="12.5"/></svg>
+      </button>
+      <span class="word-pill" id="word-pill"></span>
+    </div>
+    <div class="brand-row">
+      <div class="brand-left">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4.5 7.5L8.2 17.5L12 10.2L15.8 17.5L19.5 7.5"/></svg>
+        </span>
+        <h1 class="brand-name" id="brand-name">write</h1>
+      </div>
+      <div id="brand-actions"></div>
+    </div>
+    <div class="main" id="main"></div>
+  </div>
+  <nav class="rail-wrap" id="rail" aria-label="Writing tools"></nav>
 </div>
-<div class="tooltip" id="tooltip"></div>
+<div class="rail-tip" id="tooltip"></div>
 
 <script>
 const RAIL = [
-  { id: "suggestions", title: "Review suggestions", desc: "Every correctness, clarity, engagement and delivery suggestion", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/>' },
-  { id: "ask", title: "Ask AI", desc: "Tell write in your own words what to do with your text", icon: '<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>' },
-  { id: "tone", title: "Tone detector", desc: "How your text is likely to sound to a reader", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5" stroke-width="2.4"/><line x1="15" y1="9.5" x2="15.01" y2="9.5" stroke-width="2.4"/>' },
+  { id: "ask", title: "AI Chat", desc: "Tell write in your own words what to do with your text", icon: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M12 8.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>' },
+  { id: "suggestions", title: "write", desc: "Proofread grammar, clarity, delivery, and engagement", icon: '<circle cx="12" cy="12" r="9"/><path d="M7.5 9.5l2.2 6L12 11l2.3 4.5 2.2-6"/>' },
   { id: "paraphrase", title: "Paraphraser", desc: "Say the same thing in different words", icon: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>' },
-  { id: "humanizer", title: "Humanizer", desc: "Rewrite your text in a natural voice", icon: '<circle cx="9" cy="7" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17.5 8.5a4.5 4.5 0 0 1 0 7"/><path d="M20 6a8 8 0 0 1 0 12"/>' },
+  { id: "tone", title: "Tone detector", desc: "See how your text sounds to readers", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5" stroke-width="2.4"/><line x1="15" y1="9.5" x2="15.01" y2="9.5" stroke-width="2.4"/>' },
+  { id: "humanizer", title: "Humanizer", desc: "Rewrite your text in a natural human voice", icon: '<path d="M12 20.5s-7.5-4.8-9-9.5A5.3 5.3 0 0 1 12 6.8a5.3 5.3 0 0 1 9 4.2c-1.5 4.7-9 9.5-9 9.5z"/>' },
+  { id: "improve", title: "AI Rewriter", desc: "Clearer flow and stronger word choice", icon: '<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>' },
+  { id: "concise", title: "Make it concise", desc: "Say the same thing in fewer words", icon: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>' },
+  { id: "expand", title: "Expand", desc: "Add helpful detail and examples", icon: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>' },
+  { id: "summarize", title: "Summarize", desc: "Distill the main points in a few sentences", icon: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="15" y2="13"/><line x1="7" y1="17" x2="12" y2="17"/>' },
   { id: "translate", title: "Translate", desc: "Put your text into another language", icon: '<path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/>' },
-  { id: "explain", title: "Explain it", desc: "What your text means, in plain words", icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.5a2.8 2.8 0 0 1 5.2 1.3c0 1.8-2.6 2.2-2.6 3.7"/><line x1="12" y1="17.5" x2="12.01" y2="17.5" stroke-width="2.4"/>' },
-  { id: "summarize", title: "Summarize", desc: "The main points in a few sentences", icon: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="15" y2="13"/><line x1="7" y1="17" x2="12" y2="17"/>' },
-  { id: "expand", title: "Expand", desc: "Add detail and examples to your text", icon: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>' },
-  { id: "improve", title: "Improve", desc: "Clearer flow and better word choice", icon: '<path d="M15 4l5 5L8 21H3v-5L15 4z"/><path d="M12.5 6.5l5 5"/>' },
-  { id: "professional", title: "Sound professional", desc: "Polished and credible for work", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
-  { id: "confident", title: "Sound confident", desc: "Decisive, without weak hedges", icon: '<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>' },
-  { id: "friendly", title: "Sound friendly", desc: "Warm and approachable", icon: '<path d="M12 21s-7-4.5-9-9a5.4 5.4 0 0 1 9-5.3A5.4 5.4 0 0 1 21 12c-2 4.5-9 9-9 9z"/>' },
-  { id: "concise", title: "Make it concise", desc: "The same points in fewer words", icon: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>' },
-  { id: "ideas", title: "Writing ideas", desc: "Concrete ways to strengthen your text", icon: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>' },
-  { id: "review", title: "Review for issues", desc: "What a careful editor would point out", icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+  { id: "explain", title: "Explain it", desc: "Plain-English explanation of your text", icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.5a2.8 2.8 0 0 1 5.2 1.3c0 1.8-2.6 2.2-2.6 3.7"/><line x1="12" y1="17.5" x2="12.01" y2="17.5" stroke-width="2.4"/>' },
+  { id: "professional", title: "Professional", desc: "Polished and credible for work", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
+  { id: "friendly", title: "Friendly", desc: "Warm and approachable tone", icon: '<circle cx="9" cy="7" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17.5 8.5a4.5 4.5 0 0 1 0 7"/>' },
+  { id: "ideas", title: "Writing ideas", desc: "Concrete ways to strengthen your draft", icon: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>' },
+  { id: "review", title: "Editor review", desc: "What a careful editor would point out", icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+];
+
+const STRENGTHEN_TOOLS = [
+  { id: "improve", title: "Improve clarity & flow", desc: "Tighten sentences and sharpen word choice", icon: '<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>' },
+  { id: "paraphrase", title: "Paraphrase", desc: "Reword the passage while keeping the meaning", icon: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>' },
+  { id: "humanizer", title: "Humanizer voices", desc: "Rewrite paragraph by paragraph in a natural voice", icon: '<path d="M12 20.5s-7.5-4.8-9-9.5A5.3 5.3 0 0 1 12 6.8a5.3 5.3 0 0 1 9 4.2c-1.5 4.7-9 9.5-9 9.5z"/>' },
+  { id: "concise", title: "Make it concise", desc: "Cut wordiness and keep the key point", icon: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>' },
+  { id: "professional", title: "Sound professional", desc: "Polished, clear, and ready for stakeholders", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
+  { id: "tone", title: "Tone detector", desc: "Measure how your writing sounds to readers", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5" stroke-width="2.4"/><line x1="15" y1="9.5" x2="15.01" y2="9.5" stroke-width="2.4"/>' },
+  { id: "ideas", title: "Writing ideas", desc: "Get targeted suggestions to strengthen your draft", icon: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>' },
 ];
 
 const QUICK_CHIPS = [
@@ -804,6 +1164,9 @@ const TONE_CHIPS = [
 ];
 
 const LANGUAGES = ["Spanish", "French", "German", "Portuguese", "Japanese", "Chinese"];
+
+let activeModeTab = "proofread";
+let lastState = null;
 
 function send(msg) {
   if (window.ipc && window.ipc.postMessage) {
@@ -820,13 +1183,35 @@ function esc(s) {
     .replace(/'/g, "&#39;");
 }
 
-function renderSegments(segs, colored) {
+function sparkleSvg(severity) {
+  const colors = [
+    ["#6E56CF", "#11A683", "#3B82F6", "#E55353"],
+    ["#3B82F6", "#11A683", "#60A5FA", "#6366F1"],
+    ["#E5A024", "#11A683", "#F59E0B", "#3B82F6"],
+    ["#11A683", "#34D399", "#3B82F6", "#6E56CF"],
+  ][severity] || ["#6E56CF", "#11A683", "#3B82F6", "#E55353"];
+  return `
+    <span class="sparkle-icon" aria-hidden="true">
+      <svg viewBox="0 0 20 20" width="17" height="17">
+        <path d="M10 10 C10 6 8 3.5 4.5 3.5 C4.5 7 6.5 9.5 10 10 Z" fill="${colors[0]}"/>
+        <path d="M10 10 C10 6 12 3.5 15.5 3.5 C15.5 7 13.5 9.5 10 10 Z" fill="${colors[1]}"/>
+        <path d="M10 10 C10 14 8 16.5 4.5 16.5 C4.5 13 6.5 10.5 10 10 Z" fill="${colors[2]}"/>
+        <path d="M10 10 C10 14 12 16.5 15.5 16.5 C15.5 13 13.5 10.5 10 10 Z" fill="${colors[3]}"/>
+      </svg>
+    </span>
+  `;
+}
+
+function renderSegments(segs) {
   return (segs || []).map(seg => {
     if (seg.k === "del") {
-      return `<span class="${colored ? "diff-del-red" : "diff-del"}">${esc(seg.t)}</span>`;
+      if (seg.t && seg.t.trim() === "") {
+        return `<span class="diff-del-space" title="Extra space"></span>`;
+      }
+      return `<span class="diff-del">${esc(seg.t)}</span>`;
     }
     if (seg.k === "ins") {
-      return `<span class="${colored ? "diff-ins-green" : "diff-ins"}">${esc(seg.t)}</span>`;
+      return `<span class="diff-ins">${esc(seg.t)}</span>`;
     }
     return esc(seg.t);
   }).join("");
@@ -836,19 +1221,22 @@ function buildRail(activeRail) {
   const rail = document.getElementById("rail");
   const tip = document.getElementById("tooltip");
   rail.innerHTML = RAIL.map(r => `
-    <button class="rail-btn ${activeRail === r.id ? "active" : ""}" data-rail="${r.id}" data-title="${esc(r.title)}" data-desc="${esc(r.desc)}">
+    <button class="rail-btn ${activeRail === r.id ? "active" : ""}" data-rail="${r.id}" data-title="${esc(r.title)}" data-desc="${esc(r.desc)}" aria-label="${esc(r.title)}">
       <svg viewBox="0 0 24 24">${r.icon}</svg>
     </button>
   `).join("");
   rail.querySelectorAll(".rail-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       tip.classList.remove("show");
+      if (btn.dataset.rail === "suggestions") {
+        activeModeTab = "proofread";
+      }
       send({ type: "rail", id: btn.dataset.rail });
     });
     btn.addEventListener("mouseenter", () => {
       const rect = btn.getBoundingClientRect();
-      tip.innerHTML = `<strong>${esc(btn.dataset.title)}</strong>${esc(btn.dataset.desc)}`;
-      const top = Math.max(8, Math.min(window.innerHeight - 64, rect.top + rect.height / 2 - 22));
+      tip.innerHTML = `<div class="rail-tip-title">${esc(btn.dataset.title)}</div><div class="rail-tip-desc">${esc(btn.dataset.desc)}</div>`;
+      const top = Math.max(8, Math.min(window.innerHeight - 62, rect.top + rect.height / 2 - 22));
       tip.style.top = top + "px";
       tip.classList.add("show");
     });
@@ -866,84 +1254,149 @@ function bindFocusInputs(root) {
 
 function renderSuggestions(s) {
   const main = document.getElementById("main");
-  const title = s.scoped ? "Selected text" : "Review suggestions";
+  const brandActions = document.getElementById("brand-actions");
+  const wordPill = document.getElementById("word-pill");
+
+  wordPill.textContent = s.word_count > 0 ? `${s.word_count} ${s.word_count === 1 ? "word" : "words"}` : "";
+  brandActions.innerHTML = s.fixable > 0
+    ? `<button class="btn-fixall" id="btn-fixall" title="Preview and apply all ${s.fixable} fixes">Fix all (${s.fixable})</button>`
+    : "";
+
+  const score = typeof s.quality_score === "number" ? s.quality_score : null;
+  const scoreHtml = score === null
+    ? `<span class="quality-dash" aria-label="No score yet"></span>`
+    : `<span>${score}</span>`;
+  const fillPct = score === null ? 0 : Math.max(8, Math.min(100, score));
+
   let html = `
-    <div class="header">
-      <div class="header-left">
-        <h1 class="title">${esc(title)}</h1>
-        <span class="count-badge">${s.total}</span>
+    <div class="quality-block">
+      <div class="quality-head">
+        <span class="quality-title">
+          Writing quality
+          <span class="info-icon" title="Overall score based on correctness, clarity, delivery, and engagement">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><line x1="8" y1="7.2" x2="8" y2="11.2"/><circle cx="8" cy="4.8" r="0.6" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </span>
+        <span class="quality-val">${scoreHtml}</span>
       </div>
-      ${s.fixable > 0 ? `<button class="btn-fixall" id="btn-fixall" title="Preview and apply all ${s.fixable} fixes">Fix all</button>` : ""}
+      <div class="quality-track"><div class="quality-fill" style="width:${fillPct}%"></div></div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab ${activeModeTab === "proofread" ? "active" : ""}" data-mode="proofread">Proofread</button>
+      <button class="mode-tab ${activeModeTab === "strengthen" ? "active" : ""}" data-mode="strengthen">Strengthen writing</button>
+    </div>
+  `;
+
+  if (activeModeTab === "strengthen") {
+    html += `<div class="tool-grid">` + STRENGTHEN_TOOLS.map(t => `
+      <button class="tool-card" data-rail="${t.id}">
+        <span class="tool-icon"><svg viewBox="0 0 24 24">${t.icon}</svg></span>
+        <span class="tool-meta">
+          <div class="tool-title">${esc(t.title)}</div>
+          <div class="tool-desc">${esc(t.desc)}</div>
+        </span>
+      </button>
+    `).join("") + `</div>`;
+
+    main.innerHTML = html;
+    const fixBtn = document.getElementById("btn-fixall");
+    if (fixBtn) fixBtn.addEventListener("click", () => send({ type: "fix_all" }));
+    main.querySelectorAll("[data-mode]").forEach(el => el.addEventListener("click", () => {
+      activeModeTab = el.dataset.mode;
+      renderSuggestions(s);
+    }));
+    main.querySelectorAll("[data-rail]").forEach(el => el.addEventListener("click", () => send({ type: "rail", id: el.dataset.rail })));
+    return;
+  }
+
+  // Filter chips: All (count), Grammar, Clarity, Delivery, Engagement
+  const cGrammar = s.counts[0] || 0;
+  const cClarity = s.counts[1] || 0;
+  const cEngage = s.counts[2] || 0;
+  const cDelivery = s.counts[3] || 0;
+
+  const chipState = (count, dotColor) => count === 0
+    ? `<span class="pill-check">✓</span>`
+    : `<span class="pill-dot" style="background:${dotColor}"></span><span class="pill-count">${count}</span>`;
+
+  html += `
+    <div class="filter-bar">
+      <button class="filter-pill ${s.filter === 0 ? "active" : ""}" data-tab="0">
+        All <span class="pill-count">${s.total}</span>
+      </button>
+      <button class="filter-pill ${s.filter === 1 ? "active" : ""}" data-tab="1">
+        Grammar ${chipState(cGrammar, "var(--cat-0)")}
+      </button>
+      <button class="filter-pill ${s.filter === 2 ? "active" : ""}" data-tab="2">
+        Clarity ${chipState(cClarity, "var(--cat-1)")}
+      </button>
+      <button class="filter-pill ${s.filter === 4 ? "active" : ""}" data-tab="4">
+        Delivery ${chipState(cDelivery, "var(--cat-2)")}
+      </button>
+      <button class="filter-pill ${s.filter === 3 ? "active" : ""}" data-tab="3">
+        Engagement ${chipState(cEngage, "var(--cat-3)")}
+      </button>
     </div>
   `;
 
   if (s.scoped) {
-    html += `<div class="sub-banner">Only the selected text is checked and changed.</div>`;
+    html += `<div class="sub-banner">Scoped to your highlighted selection.</div>`;
   }
   if (s.can_undo) {
-    html += `<div class="sub-banner"><span>✓ Change made.</span><button class="btn-undo" id="btn-undo">Undo</button></div>`;
+    html += `<div class="sub-banner"><span>✓ Change applied.</span><button class="btn-undo" id="btn-undo">Undo</button></div>`;
   }
-
-  // 4-column category tabs (Correctness, Clarity, Engagement, Delivery)
-  const tabs = [
-    { id: 1, name: "Correctness", color: "var(--cat-0)", count: s.counts[0] || 0 },
-    { id: 2, name: "Clarity",     color: "var(--cat-1)", count: s.counts[1] || 0 },
-    { id: 3, name: "Engagement",  color: "var(--cat-3)", count: s.counts[2] || 0 },
-    { id: 4, name: "Delivery",    color: "var(--cat-2)", count: s.counts[3] || 0 },
-  ];
-  html += `<div class="tabs">` + tabs.map(t => {
-    const active = s.filter === t.id;
-    const dim = t.count === 0 && !active;
-    return `
-      <button class="tab ${active ? "active" : ""}" data-tab="${t.id}">
-        <span class="tab-bar ${dim ? "dim" : ""}" style="background:${t.color}"></span>
-        <span class="tab-label">${t.name}</span>
-      </button>
-    `;
-  }).join("") + `</div>`;
 
   if (!s.has_target) {
     html += `
       <div class="empty-state">
-        write can’t see the text in this app.<br/>Click into a text field to see its suggestions.
+        Click into a text field to start checking your writing.
       </div>
     `;
   } else if (!s.groups || s.groups.length === 0) {
     const msg = s.total === 0
-      ? `<div class="empty-check">✓</div><div>Looks good. No suggestions right now.</div>`
-      : `<div>Nothing in this category.</div>`;
+      ? `<div class="empty-check">✓</div><div><strong>Looks great.</strong><br/>No writing suggestions right now.</div>`
+      : `<div>Nothing to fix in this category.</div>`;
     html += `<div class="empty-state">${msg}</div>`;
   } else {
+    html += `<div class="cards-list">`;
     s.groups.forEach((g, idx) => {
       if (idx === s.expanded) {
         html += `
-          <div class="card-expanded">
-            <div class="card-meta">
-              <span class="cat-dot cat-${g.severity}"><i></i></span>
-              <span>${esc(g.category)} <span class="sep">·</span> ${esc(g.title)}</span>
+          <div class="sug-card" data-card="${idx}">
+            <div class="card-head">
+              ${sparkleSvg(g.severity)}
+              <span class="card-title">${esc(g.title)}</span>
+              <span class="card-cat-tag">${esc(g.category)}</span>
             </div>
-            <div class="diff-text">${renderSegments(g.segments, false)}</div>
+            <div class="diff-text">${renderSegments(g.segments)}</div>
             ${g.explanation ? `<div class="card-explain">${esc(g.explanation)}</div>` : ""}
             <div class="actions-row">
               ${g.fixable ? `<button class="btn-primary" data-accept="${idx}">Accept</button>` : ""}
               ${(g.alts || []).map((alt, ai) => `<button class="btn-alt" data-alt="${idx}:${ai}">${esc(alt || "(remove)")}</button>`).join("")}
               <button class="btn-ghost" data-dismiss="${idx}">Dismiss</button>
-              ${g.can_learn ? `<button class="btn-ghost" data-learn="${idx}">Add to dictionary</button>` : ""}
+              <button class="btn-more" data-more="${idx}" title="More options" aria-label="More options">···</button>
+            </div>
+            <div class="more-menu" id="more-menu-${idx}">
+              ${g.can_learn ? `<button data-learn="${idx}">Add to dictionary</button>` : ""}
+              ${s.fixable > 0 ? `<button data-menu-fixall="1">Fix all (${s.fixable})</button>` : ""}
+              <button data-dismiss="${idx}">Ignore suggestion</button>
             </div>
           </div>
         `;
       } else {
         html += `
-          <div class="card-row" data-expand="${idx}">
-            <span class="cat-dot cat-${g.severity}"><i></i></span>
-            <div class="card-row-body">
-              <div class="card-row-title">${esc(g.title)}</div>
-              <div class="card-row-preview">${esc(g.preview)}</div>
+          <div class="sug-card-collapsed" data-expand="${idx}">
+            <span class="cat-dot sev-${g.severity}"></span>
+            <div class="sug-collapsed-body">
+              <div class="sug-collapsed-title">${esc(g.title)}</div>
+              <div class="sug-collapsed-preview">${esc(g.preview)}</div>
             </div>
           </div>
         `;
       }
     });
+    html += `</div>`;
   }
 
   main.innerHTML = html;
@@ -952,6 +1405,10 @@ function renderSuggestions(s) {
   if (fixBtn) fixBtn.addEventListener("click", () => send({ type: "fix_all" }));
   const undoBtn = document.getElementById("btn-undo");
   if (undoBtn) undoBtn.addEventListener("click", () => send({ type: "undo" }));
+  main.querySelectorAll("[data-mode]").forEach(el => el.addEventListener("click", () => {
+    activeModeTab = el.dataset.mode;
+    renderSuggestions(s);
+  }));
   main.querySelectorAll("[data-tab]").forEach(el => el.addEventListener("click", () => send({ type: "tab", filter: Number(el.dataset.tab) })));
   main.querySelectorAll("[data-expand]").forEach(el => el.addEventListener("click", () => send({ type: "expand", index: Number(el.dataset.expand) })));
   main.querySelectorAll("[data-accept]").forEach(el => el.addEventListener("click", () => send({ type: "accept_group", index: Number(el.dataset.accept) })));
@@ -961,10 +1418,31 @@ function renderSuggestions(s) {
   }));
   main.querySelectorAll("[data-dismiss]").forEach(el => el.addEventListener("click", () => send({ type: "dismiss_group", index: Number(el.dataset.dismiss) })));
   main.querySelectorAll("[data-learn]").forEach(el => el.addEventListener("click", () => send({ type: "learn_group", index: Number(el.dataset.learn) })));
+  main.querySelectorAll("[data-menu-fixall]").forEach(el => el.addEventListener("click", () => send({ type: "fix_all" })));
+  main.querySelectorAll("[data-more]").forEach(el => {
+    el.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const menu = document.getElementById("more-menu-" + el.dataset.more);
+      if (!menu) return;
+      const isOpen = menu.classList.contains("open");
+      main.querySelectorAll(".more-menu.open").forEach(m => m.classList.remove("open"));
+      if (!isOpen) menu.classList.add("open");
+    });
+  });
 }
 
 function renderView(s) {
   const main = document.getElementById("main");
+  const brandActions = document.getElementById("brand-actions");
+  if (s.kind !== "suggestions") {
+    brandActions.innerHTML = `<button class="btn-link" id="btn-top-back">‹ Proofread</button>`;
+    const tb = document.getElementById("btn-top-back");
+    if (tb) tb.addEventListener("click", () => {
+      activeModeTab = "proofread";
+      send({ type: "back" });
+    });
+  }
+
   if (s.kind === "suggestions") {
     renderSuggestions(s);
     return;
@@ -981,10 +1459,10 @@ function renderView(s) {
   if (s.kind === "error") {
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">write</h1></div>
+        <div class="page-head"><h2 class="page-title">Notice</h2></div>
         <p class="page-sub" style="color:var(--ink)">${esc(s.message)}</p>
         <div class="actions-row">
-          <button class="btn-primary" id="btn-back">Back to suggestions</button>
+          <button class="btn-primary" id="btn-back">Back to Proofread</button>
         </div>
       </div>
     `;
@@ -997,12 +1475,12 @@ function renderView(s) {
     let html = `
       <div class="page">
         <div class="page-head">
-          <h1 class="title">Fix all</h1>
-          <span style="font-size:12.5px;color:var(--muted)">${sub}</span>
+          <h2 class="page-title">Fix all</h2>
+          <span style="font-size:12px;color:var(--muted)">${sub}</span>
         </div>
     `;
     if (n > 0) {
-      html += `<div class="preview-box selectable">${renderSegments(s.segments, true)}</div>`;
+      html += `<div class="preview-box selectable">${renderSegments(s.segments)}</div>`;
     } else {
       html += `<p class="page-sub">✓ Nothing Fix all can change on its own.</p>`;
     }
@@ -1011,7 +1489,7 @@ function renderView(s) {
       s.remaining.forEach(r => {
         html += `
           <div class="remaining-item">
-            <span class="cat-dot cat-${r.severity}"><i></i></span>
+            <span class="cat-dot sev-${r.severity}" style="margin-top:4px"></span>
             <div><strong>${esc(r.title)}:</strong> “${esc(r.preview)}”</div>
           </div>
         `;
@@ -1034,7 +1512,7 @@ function renderView(s) {
   if (s.kind === "rewrite") {
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">${esc(s.title)}</h1></div>
+        <div class="page-head"><h2 class="page-title">${esc(s.title)}</h2></div>
         <div class="preview-box selectable">${esc(s.text)}</div>
         <div class="actions-row">
           <button class="btn-primary" id="btn-apply-rw">Replace text</button>
@@ -1062,7 +1540,7 @@ function renderView(s) {
   if (s.kind === "advice") {
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">${esc(s.title)}</h1></div>
+        <div class="page-head"><h2 class="page-title">${esc(s.title)}</h2></div>
         ${(s.items || []).map(it => `
           <div class="advice-card">
             <div class="advice-title">${esc(it.title)}</div>
@@ -1070,12 +1548,8 @@ function renderView(s) {
             ${it.example ? `<div class="advice-example">e.g. ${esc(it.example)}</div>` : ""}
           </div>
         `).join("") || `<p class="page-sub">No items returned.</p>`}
-        <div style="margin-top:14px" class="actions-row">
-          <button class="btn-ghost" id="btn-back">‹ Back to suggestions</button>
-        </div>
       </div>
     `;
-    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
     return;
   }
   if (s.kind === "tone") {
@@ -1098,11 +1572,11 @@ function renderView(s) {
     }
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">Tone</h1></div>
+        <div class="page-head"><h2 class="page-title">Tone detector</h2></div>
         <p class="page-sub">How your text is likely to sound to a reader.</p>
         ${body}
         <div class="divider"></div>
-        <div class="section-label">Change the tone</div>
+        <div class="section-label">Adjust tone</div>
         <div class="chips">
           ${TONE_CHIPS.map(([lbl, id]) => `<button class="chip" data-rail="${id}">${lbl}</button>`).join("")}
         </div>
@@ -1114,15 +1588,15 @@ function renderView(s) {
   if (s.kind === "ask") {
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">Ask AI</h1></div>
-        <p class="page-sub">About ${s.scoped ? "the selected text" : "the whole text"}. Say what you want, for example “make it shorter and friendlier”.</p>
-        <textarea class="textarea-box" id="ask-input" placeholder="Tell write what to do with this text"></textarea>
+        <div class="page-head"><h2 class="page-title">AI Chat</h2></div>
+        <p class="page-sub">About ${s.scoped ? "the selected text" : "your draft"}. Tell write what you want, e.g. “make it shorter and friendlier”.</p>
+        <textarea class="textarea-box" id="ask-input" placeholder="Ask write to edit, tighten, or rewrite…"></textarea>
         <div class="actions-row" style="margin-top:10px">
           <button class="btn-primary" id="btn-ask-send">Send</button>
           <button class="btn-ghost" id="btn-back">Back</button>
         </div>
         <div class="divider"></div>
-        <div class="section-label">Or pick one</div>
+        <div class="section-label">Quick actions</div>
         <div class="chips">
           ${QUICK_CHIPS.map(([lbl, id]) => `<button class="chip" data-rail="${id}">${lbl}</button>`).join("")}
         </div>
@@ -1148,8 +1622,8 @@ function renderView(s) {
   if (s.kind === "translate") {
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">Translate</h1></div>
-        <p class="page-sub">Put ${s.scoped ? "the selected text" : "your text"} into another language.</p>
+        <div class="page-head"><h2 class="page-title">Translate</h2></div>
+        <p class="page-sub">Translate ${s.scoped ? "the selected text" : "your text"} into another language.</p>
         <div class="inline-form">
           <input class="input-box" id="lang-input" value="Spanish" placeholder="Target language" />
           <button class="btn-primary" id="btn-translate">Translate</button>
@@ -1157,9 +1631,6 @@ function renderView(s) {
         <div class="section-label">Popular languages</div>
         <div class="chips">
           ${LANGUAGES.map(l => `<button class="chip" data-lang="${l}">${l}</button>`).join("")}
-        </div>
-        <div style="margin-top:14px">
-          <button class="btn-ghost" id="btn-back">‹ Back to suggestions</button>
         </div>
       </div>
     `;
@@ -1169,15 +1640,14 @@ function renderView(s) {
     document.getElementById("btn-translate").addEventListener("click", () => go());
     inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
     main.querySelectorAll("[data-lang]").forEach(el => el.addEventListener("click", () => go(el.dataset.lang)));
-    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
     return;
   }
   if (s.kind === "humanizer") {
     main.innerHTML = `
       <div class="page">
-        <div class="page-head"><h1 class="title">Humanizer</h1></div>
-        <p class="page-sub">Rewrite ${s.scoped ? "the selected text" : "your text"} in a voice. Each changed paragraph comes as a suggestion to accept or dismiss.</p>
-        <div class="section-label">Adopt a voice</div>
+        <div class="page-head"><h2 class="page-title">Humanizer</h2></div>
+        <p class="page-sub">Rewrite ${s.scoped ? "the selected text" : "your text"} in a natural voice, reviewing each paragraph.</p>
+        <div class="section-label">Choose a voice</div>
         ${(s.voices || []).map((v, i) => `
           <div class="voice-card" data-voice="${i}">
             <div class="voice-card-top">
@@ -1189,7 +1659,7 @@ function renderView(s) {
         `).join("")}
         <div class="section-label">Describe a voice</div>
         <div class="inline-form">
-          <input class="input-box" id="voice-input" placeholder="e.g. warm, short sentences, no jargon" />
+          <input class="input-box" id="voice-input" placeholder="e.g. warm, concise, plain English" />
           <button class="btn-primary" id="btn-voice-use">Use</button>
         </div>
       </div>
@@ -1207,7 +1677,7 @@ function renderView(s) {
     let html = `
       <div class="page">
         <div class="page-head">
-          <h1 class="title">${esc(s.voice_name)}</h1>
+          <h2 class="page-title">${esc(s.voice_name)}</h2>
           ${items.length > 0 ? `<button class="btn-primary" id="btn-accept-all-voices" style="padding:5px 12px;font-size:12px">Accept all</button>` : ""}
         </div>
     `;
@@ -1220,7 +1690,7 @@ function renderView(s) {
           <div class="voice-result-card">
             <div class="voice-result-head">${esc(it.label)}</div>
             ${it.note ? `<div class="voice-result-note">Only you know: ${esc(it.note)}</div>` : ""}
-            <div class="diff-text" style="font-size:13.5px;margin-bottom:10px">${renderSegments(it.segments, true)}</div>
+            <div class="diff-text" style="font-size:13.5px;margin-bottom:10px">${renderSegments(it.segments)}</div>
             <div class="actions-row">
               <button class="btn-primary" style="padding:6px 14px;font-size:12.5px" data-v-accept="${i}">Accept</button>
               <button class="btn-ghost" data-v-dismiss="${i}">Dismiss</button>
@@ -1229,7 +1699,7 @@ function renderView(s) {
         `;
       });
     }
-    html += `<div style="margin-top:12px"><button class="btn-link" id="btn-all-voices">‹ All voices</button></div></div>`;
+    html += `<div style="margin-top:10px"><button class="btn-link" id="btn-all-voices">‹ All voices</button></div></div>`;
     main.innerHTML = html;
     const aa = document.getElementById("btn-accept-all-voices");
     if (aa) aa.addEventListener("click", () => send({ type: "accept_all_voices" }));
@@ -1239,12 +1709,17 @@ function renderView(s) {
   }
 }
 
+document.getElementById("btn-close").addEventListener("click", () => send({ type: "close" }));
+document.addEventListener("click", () => {
+  document.querySelectorAll(".more-menu.open").forEach(m => m.classList.remove("open"));
+});
+
 window.__render = function(state) {
+  lastState = state;
   buildRail(state.active_rail || "suggestions");
   renderView(state);
 };
 
-// Request initial render once loaded.
 send({ type: "ready" });
 </script>
 </body>

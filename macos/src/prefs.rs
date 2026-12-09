@@ -692,7 +692,7 @@ fn customization(p: &mut Page, cfg: &settings::Settings) {
         Some(if installed {
             "Starts at login and restarts if it stops."
         } else {
-            "Not set to start at login. Run app/scripts/install.sh to set it up."
+            "Not set to start at login. Run macos/scripts/install.sh to set it up."
         }),
         false,
         Control::Toggle { tag: LOGIN, on: installed, enabled: true, interactive: false },

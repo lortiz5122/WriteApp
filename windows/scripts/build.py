@@ -31,7 +31,7 @@ def run(cmd, cwd=None):
 def generate_icon():
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     ico_path = ASSETS_DIR / "write.ico"
-    src_png = REPO_ROOT / "app" / "icon" / "icon.png"
+    src_png = REPO_ROOT / "macos" / "icon" / "icon.png"
     if not src_png.is_file():
         raise FileNotFoundError(f"Source icon not found: {src_png}")
     from PIL import Image
@@ -130,7 +130,10 @@ def install_msi():
     )
     if not INSTALL_EXE.is_file():
         raise FileNotFoundError(f"Installed exe not found after MSI install: {INSTALL_EXE}")
-    print(f"Installed cleanly to {INSTALL_EXE}")
+    installed_dll = INSTALL_EXE.parent / "WebView2Loader.dll"
+    if not installed_dll.is_file():
+        raise FileNotFoundError(f"WebView2Loader.dll missing beside installed exe: {installed_dll}")
+    print(f"Installed cleanly to {INSTALL_EXE} (with WebView2Loader.dll)")
     # Launch via explorer.exe so write.exe runs in the interactive desktop session
     # outside any parent job object and without stealing focus.
     subprocess.Popen(

@@ -1,6 +1,6 @@
 //! "Fix all": apply every fixable suggestion, re-check the result, and repeat until nothing
 //! fixable is left, so the preview shows exactly the text that Apply will produce and no new
-//! suggestion appears after it. Direct Windows port of `app/src/fixall.rs`.
+//! suggestion appears after it. Direct Windows port of `macos/src/fixall.rs`.
 
 use crate::rules::{self, Alert};
 

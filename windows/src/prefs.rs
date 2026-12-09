@@ -1,5 +1,5 @@
 //! Sleek modern Windows Settings window powered by Edge WebView2 (`wry`),
-//! matching macOS `app/src/prefs.rs` (448 x 590, white surface, bold "Settings" heading,
+//! matching macOS `macos/src/prefs.rs` (448 x 590, white surface, bold "Settings" heading,
 //! three tabs — Customization, Account, Block List — Grammarly green toggle switches,
 //! instant-save settings, Windows Credential Manager API key storage, startup registry toggle).
 

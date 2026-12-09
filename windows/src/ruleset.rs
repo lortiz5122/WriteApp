@@ -1,4 +1,4 @@
-//! The operator's house rule set (`app/src/ruleset.json`, shared directly from the repo):
+//! The shared house rule set (`macos/src/ruleset.json`, shared directly from the repo):
 //! spelling, grammar, punctuation, clarity, engagement, delivery, consistency and
 //! inclusive-language rules with severities, word lists and profiles.
 
@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::rules::{in_opaque_region, utf16_offset, Alert, Category};
 
-const JSON: &str = include_str!("../../app/src/ruleset.json");
+const JSON: &str = include_str!("../../macos/src/ruleset.json");
 
 const LOCAL: [&str; 47] = [
     "SP-005", "SP-006", "SP-007", "SP-008", "SP-010", "GR-002", "GR-006", "GR-018", "GR-019", "GR-020",

@@ -1,6 +1,6 @@
 //! Local offline analysis engine: spelling via Windows' built-in ISpellChecker COM API
 //! (en-US, backed by the Windows user dictionary), plus all deterministic grammar, clarity,
-//! delivery and engagement rules from macOS `app/src/rules.rs`.
+//! delivery and engagement rules from macOS `macos/src/rules.rs`.
 
 use std::sync::Mutex;
 

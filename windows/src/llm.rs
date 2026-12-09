@@ -168,8 +168,8 @@ struct Response {
     content: Vec<TextBlock>,
 }
 
-/// Shared editor prompt from `app/src/prompts/editor.txt`.
-const EDITOR_PROMPT: &str = include_str!("../../app/src/prompts/editor.txt");
+/// Shared editor prompt from `macos/src/prompts/editor.txt`.
+const EDITOR_PROMPT: &str = include_str!("../../macos/src/prompts/editor.txt");
 
 fn system(action: Action) -> String {
     if action == Action::Explain {

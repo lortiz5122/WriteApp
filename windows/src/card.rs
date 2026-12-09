@@ -378,6 +378,13 @@ fn build_state_json(a: &mut Assistant) -> serde_json::Value {
             a.group_actions = actions;
 
             let fixable_count = a.alerts.iter().filter(|al| fixall::fixable(al)).count();
+            let word_count = a.text.split_whitespace().count();
+            let quality_score: Option<u32> = if word_count == 0 {
+                None
+            } else {
+                let penalty = (a.alerts.len() as u32).saturating_mul(10).min(78);
+                Some(100u32.saturating_sub(penalty))
+            };
             serde_json::json!({
                 "kind": "suggestions",
                 "active_rail": "suggestions",
@@ -385,6 +392,8 @@ fn build_state_json(a: &mut Assistant) -> serde_json::Value {
                 "scoped": a.scope.is_some(),
                 "total": a.alerts.len(),
                 "fixable": fixable_count,
+                "word_count": word_count,
+                "quality_score": quality_score,
                 "can_undo": !a.undo_edits.is_empty(),
                 "filter": a.filter,
                 "counts": counts,
@@ -807,6 +816,7 @@ fn apply_edits_and_refresh(edits: Vec<Edit>, scope_override: Option<(usize, usiz
 #[serde(tag = "type", rename_all = "snake_case")]
 enum IpcMsg {
     Ready,
+    Close,
     FocusWindow,
     Back,
     FixAll,
@@ -836,6 +846,17 @@ fn handle_ipc(raw: String) {
     };
     match msg {
         IpcMsg::Ready => render(),
+        IpcMsg::Close => {
+            ASSIST.with(|s| {
+                if let Some(a) = s.borrow_mut().as_mut() {
+                    a.is_floating = false;
+                    a.active_range = None;
+                    unsafe {
+                        let _ = ShowWindow(a.hwnd, SW_HIDE);
+                    }
+                }
+            });
+        }
         IpcMsg::FocusWindow => {
             ASSIST.with(|s| {
                 if let Some(a) = s.borrow().as_ref() {
@@ -874,7 +895,7 @@ fn handle_ipc(raw: String) {
         IpcMsg::Tab { filter } => {
             ASSIST.with(|s| {
                 if let Some(a) = s.borrow_mut().as_mut() {
-                    a.filter = if a.filter == filter { 0 } else { filter };
+                    a.filter = if filter == 0 || a.filter == filter { 0 } else { filter };
                     a.expanded = 0;
                 }
             });

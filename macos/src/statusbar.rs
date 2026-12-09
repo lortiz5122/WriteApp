@@ -44,7 +44,7 @@ thread_local! {
 /// Grammarly's status item is 34 pt wide.
 const ITEM_LENGTH: f64 = 34.0;
 /// Where "Give Feedback" and "Report issue" go (from `git remote get-url origin`).
-const ISSUES_URL: &str = "https://github.com/lortiz5122/writ/issues/new";
+const ISSUES_URL: &str = "https://github.com/lortiz5122/WriteApp/issues/new";
 
 pub struct StatusBar {
     _item: Retained<NSStatusItem>,

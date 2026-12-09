@@ -22,7 +22,7 @@ use crate::settings;
 
 pub const WM_TRAY: u32 = 0x8000 + 10;
 const TRAY_UID: u32 = 1;
-const ISSUES_URL: &str = "https://github.com/lortiz5122/writ/issues/new";
+const ISSUES_URL: &str = "https://github.com/lortiz5122/WriteApp/issues/new";
 
 const ID_TOGGLE_APP: usize = 22;
 const ID_PAUSE_APP: usize = 23;
@@ -59,7 +59,7 @@ pub fn make_app_icon(enabled: bool) -> Option<HICON> {
 fn make_icon(enabled: bool) -> Option<HICON> {
     const SIZE: i32 = 32;
     let mut pixels = vec![[0u8; 4]; (SIZE * SIZE) as usize];
-    let bg = if enabled { [0x6F, 0x7C, 0x36, 0xFF] } else { [0x88, 0x88, 0x88, 0xA8] }; // BGRA #367C6F
+    let bg = if enabled { [0x83, 0xA6, 0x11, 0xFF] } else { [0x88, 0x88, 0x88, 0xA8] }; // BGRA #11A683
     let mid = SIZE as f32 * 0.5;
     let r = SIZE as f32 * 0.45;
     for y in 0..SIZE as usize {

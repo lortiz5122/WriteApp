@@ -111,6 +111,7 @@ where
     let wrapper = HwndWrapper(hwnd);
     let bounds = client_rect(hwnd);
 
+    let initial_load = std::cell::Cell::new(true);
     WEB_CONTEXT.with(|ctx_slot| {
         let mut ctx_ref = ctx_slot.borrow_mut();
         let ctx = ctx_ref.get_or_insert_with(|| WebContext::new(Some(data_dir)));
@@ -119,7 +120,18 @@ where
             .with_background_color((255, 255, 255, 255))
             .with_focused(focused)
             .with_devtools(false)
-            .with_navigation_handler(|url| url == "about:blank")
+            .with_navigation_handler(move |url| {
+                if url == "about:blank" {
+                    return true;
+                }
+                // Allow only the single initial NavigateToString document load,
+                // then block all subsequent navigations (including data:/file:/http:).
+                if initial_load.get() && url.starts_with("data:text/html") {
+                    initial_load.set(false);
+                    return true;
+                }
+                false
+            })
             .with_new_window_req_handler(|_| false)
             .with_bounds(bounds)
             .with_ipc_handler(move |req| {

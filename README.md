@@ -29,7 +29,7 @@
 - **Fix All with visual diff preview** — Shows every edit inline (old words struck through, replacements in bold) before changing a single character. Re-checks iteratively until clean, fixes paragraph-level coherence and logical flow, and lists ambiguous details under **"Still needs you"** instead of inventing facts.
 - **Selection-scoped editing** — Highlight any passage to narrow underlines, counts, Fix All, and AI tools exclusively to your selection.
 - **Email signature & quoted-reply protection** — Automatically detects and leaves email signatures (`-- `, sign-offs like `Best regards,`, contact blocks, Gmail `gmail_signature`, Outlook `Signature`) and quoted reply threads (`From: ... Sent: ...`, `On ... wrote:`) completely untouched.
-- **Offline proofreading + 93-rule engine** — Runs locally with zero network dependency using the OS native spell checker (`NSSpellChecker` on macOS, `ISpellChecker` COM on Windows—sharing your OS user dictionary) plus a built-in grammar/style engine and the shared 93-rule house rule set (`app/src/ruleset.json`) with configurable style profiles (`formal`, `informal`, `academic`, `business`, `email`, `creative`, `technical`, `legal`).
+- **Offline proofreading + 93-rule engine** — Runs locally with zero network dependency using the OS native spell checker (`NSSpellChecker` on macOS, `ISpellChecker` COM on Windows—sharing your OS user dictionary) plus a built-in grammar/style engine and the shared 93-rule house rule set (`macos/src/ruleset.json`) with configurable style profiles (`formal`, `informal`, `academic`, `business`, `email`, `creative`, `technical`, `legal`).
 - **Humanizer voices** — Rewrite paragraph by paragraph in 5 built-in voices (*The Humanizer*, *The Precisionist*, *The Everyday Voice*, *The Executive*, *The Scholar*) or *Describe a voice*, reviewing each paragraph with Accept, Dismiss, and Accept All.
 - **Full AI writing toolkit** — Ask AI (custom instruction), Tone detector, Paraphrase, Humanize, Translate, Explain it, Summarize, Expand, Improve, Professional, Confident, Friendly, Diplomatic, Concise, Formal, Casual, Writing Ideas, and Review for issues.
 - **Settings & per-app Block List** — 3-tab Settings window (*Customization*, *Account*, *Block List*) with instant live updates, category toggles, "Show while writing", per-app permanent disable or 1-hour pause from the menu bar / system tray, and Launch at startup.
@@ -104,8 +104,8 @@ Subscription-based backends (**Claude CLI** and **`agy` CLI**) do **not** sign i
 ### macOS
 
 ```sh
-git clone https://github.com/lortiz5122/writ.git
-cd writ/app
+git clone https://github.com/lortiz5122/WriteApp.git
+cd WriteApp/macos
 
 # Run offline unit tests
 cargo test
@@ -124,8 +124,8 @@ On first launch, grant **Accessibility** permission to `write` in **System Setti
 ### Windows 11
 
 ```powershell
-git clone https://github.com/lortiz5122/writ.git
-cd writ\windows
+git clone https://github.com/lortiz5122/WriteApp.git
+cd WriteApp\windows
 
 # Run offline unit tests
 cargo test
@@ -158,8 +158,8 @@ The per-user `.msi` (`windows/dist/write-0.1.0-x64.msi`) installs cleanly to `%L
 ## Project Layout
 
 ```text
-writ/
-├── app/                     # macOS native Rust app (AppKit + Accessibility API)
+WriteApp/
+├── macos/                   # macOS native Rust app (AppKit + Accessibility API)
 │   ├── src/
 │   │   ├── ax.rs, axweb.rs  # Accessibility & WebKit text-marker bridge
 │   │   ├── rules.rs         # Offline engine (NSSpellChecker + grammar/style checks)
@@ -192,10 +192,10 @@ writ/
 
 `write` is built to be **free to use, grab, customize, and improve together**:
 
-- **Use it & fork it:** Clone it, build it for your own workflow, customize `app/src/ruleset.json` or `app/src/prompts/editor.txt`, or add your favorite AI backend.
-- **Report bugs & request features:** Open an issue on [GitHub Issues](https://github.com/lortiz5122/writ/issues/new).
+- **Use it & fork it:** Clone it, build it for your own workflow, customize `macos/src/ruleset.json` or `macos/src/prompts/editor.txt`, or add your favorite AI backend.
+- **Report bugs & request features:** Open an issue on [GitHub Issues](https://github.com/lortiz5122/WriteApp/issues/new).
 - **Contribute pull requests:** PRs are welcome! Great areas to help include new AI providers (e.g., Ollama, OpenAI, direct Gemini API), additional rules/locales, Linux support, app-specific accessibility fixes, and UI polish.
-  - Before opening a PR, please run `cargo test` in `app/` (on macOS) and/or `windows/` (on Windows).
+  - Before opening a PR, please run `cargo test` in `macos/` (on macOS) and/or `windows/` (on Windows).
 
 ---
 
