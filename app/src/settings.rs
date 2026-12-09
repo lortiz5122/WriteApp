@@ -415,7 +415,13 @@ pub fn save_to(path: &Path, s: &Settings) -> std::io::Result<()> {
     }
     let text = serde_json::to_string_pretty(&s)
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
-    std::fs::write(path, text)
+    std::fs::write(path, text)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+    }
+    Ok(())
 }
 
 /// Read the raw on-disk settings without applying runtime shim overrides.

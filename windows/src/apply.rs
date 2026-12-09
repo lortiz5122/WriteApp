@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use windows::Win32::Foundation::{HANDLE, HGLOBAL, HWND};
+use windows::Win32::Foundation::{GlobalFree, HANDLE, HGLOBAL, HWND};
 use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, OpenClipboard,
     SetClipboardData,
@@ -275,7 +275,7 @@ pub fn save_clipboard() -> SavedClipboard {
                 if let Ok(handle) = GetClipboardData(fmt) {
                     let hmem = HGLOBAL(handle.0);
                     let size = GlobalSize(hmem);
-                    if size > 0 {
+                    if size > 0 && size <= 16 * 1024 * 1024 {
                         let ptr = GlobalLock(hmem);
                         if !ptr.is_null() {
                             let bytes = std::slice::from_raw_parts(ptr as *const u8, size).to_vec();
@@ -304,7 +304,11 @@ pub fn restore_clipboard(saved: &SavedClipboard) {
                 if !ptr.is_null() {
                     std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr as *mut u8, bytes.len());
                     let _ = GlobalUnlock(hmem);
-                    let _ = SetClipboardData(*fmt, HANDLE(hmem.0));
+                    if SetClipboardData(*fmt, HANDLE(hmem.0)).is_err() {
+                        let _ = GlobalFree(hmem);
+                    }
+                } else {
+                    let _ = GlobalFree(hmem);
                 }
             }
         }
@@ -326,8 +330,14 @@ pub fn set_clipboard_text(text: &str) -> bool {
                 if !ptr.is_null() {
                     std::ptr::copy_nonoverlapping(u16s.as_ptr() as *const u8, ptr as *mut u8, byte_len);
                     let _ = GlobalUnlock(hmem);
-                    SetClipboardData(CF_UNICODETEXT.0 as u32, HANDLE(hmem.0)).is_ok()
+                    if SetClipboardData(CF_UNICODETEXT.0 as u32, HANDLE(hmem.0)).is_ok() {
+                        true
+                    } else {
+                        let _ = GlobalFree(hmem);
+                        false
+                    }
                 } else {
+                    let _ = GlobalFree(hmem);
                     false
                 }
             }

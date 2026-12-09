@@ -36,7 +36,7 @@ use std::time::{Duration, Instant};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::LibraryLoader::{GetModuleHandleW, SetDllDirectoryW};
 use windows::Win32::System::RemoteDesktop::{WTSRegisterSessionNotification, NOTIFY_FOR_THIS_SESSION};
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::HiDpi::{SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
@@ -1273,6 +1273,12 @@ fn run_ui_snapshot(out_dir: &str) {
 }
 
 fn main() {
+    // Remove current working directory from DLL search order (defense-in-depth against CWD DLL hijacking).
+    unsafe {
+        let empty = wide("");
+        let _ = SetDllDirectoryW(PCWSTR(empty.as_ptr()));
+    }
+
     let args: Vec<String> = std::env::args().collect();
     if run_cli(&args) {
         return;

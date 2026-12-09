@@ -27,9 +27,7 @@ cat > "$AGENT" <<PLIST
   <dict><key>SuccessfulExit</key><false/></dict>
   <key>ProcessType</key><string>Interactive</string>
   <key>LimitLoadToSessionType</key><string>Aqua</string>
-  <key>StandardErrorPath</key><string>/tmp/write.err.log</string>
-  <key>EnvironmentVariables</key>
-  <dict><key>WRIT_LOG</key><string>1</string></dict>
+  <key>StandardErrorPath</key><string>$HOME/Library/Logs/io.write.app.log</string>
 </dict>
 </plist>
 PLIST

@@ -119,6 +119,8 @@ where
             .with_background_color((255, 255, 255, 255))
             .with_focused(focused)
             .with_devtools(false)
+            .with_navigation_handler(|url| url == "about:blank")
+            .with_new_window_req_handler(|_| false)
             .with_bounds(bounds)
             .with_ipc_handler(move |req| {
                 on_ipc(req.body().clone());
@@ -135,7 +137,8 @@ pub fn resize_webview(wv: &WebView, hwnd: HWND) {
 /// Push a JSON-serializable state snapshot into the web page via `window.__render(state)`.
 pub fn push_state<T: serde::Serialize>(wv: &WebView, payload: &T) {
     if let Ok(json) = serde_json::to_string(payload) {
-        let script = format!("window.__render && window.__render({json});");
+        let safe_json = json.replace('\u{2028}', "\\u2028").replace('\u{2029}', "\\u2029");
+        let script = format!("window.__render && window.__render({safe_json});");
         let _ = wv.evaluate_script(&script);
     }
 }

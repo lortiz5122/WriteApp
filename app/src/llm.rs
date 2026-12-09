@@ -238,6 +238,27 @@ fn system(action: Action) -> String {
     }
 }
 
+fn validate_endpoint_transport(url: &str) -> Result<(), String> {
+    let trimmed = url.trim();
+    if trimmed.starts_with("https://") {
+        return Ok(());
+    }
+    if let Some(rest) = trimmed.strip_prefix("http://") {
+        let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+        let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+        let host = if host.starts_with('[') {
+            host.split(']').next().map(|s| format!("{s}]")).unwrap_or_default()
+        } else {
+            host.split(':').next().unwrap_or("").to_string()
+        };
+        if host.eq_ignore_ascii_case("localhost") || host == "127.0.0.1" || host == "[::1]" {
+            return Ok(());
+        }
+        return Err("Refusing to send API credentials over plaintext HTTP to a non-localhost endpoint (use https://).".into());
+    }
+    Err(format!("Unsupported endpoint URL scheme: {trimmed}"))
+}
+
 fn endpoint(base: &str) -> String {
     format!("{}/v1/messages", base.trim_end_matches('/'))
 }
@@ -334,9 +355,11 @@ fn post(cfg: &Settings, body: &Body) -> Result<String, String> {
         }
     }
     let payload = serde_json::to_string(body).map_err(|e| e.to_string())?;
+    let url = endpoint(&cfg.base_url);
+    validate_endpoint_transport(&url)?;
 
     let response = http_agent()
-        .post(&endpoint(&cfg.base_url))
+        .post(&url)
         .header("x-api-key", &cfg.api_key)
         .header("anthropic-version", "2023-06-01")
         .header("content-type", "application/json")
@@ -475,6 +498,7 @@ fn post_experiential(cfg: &Settings, body: &Body) -> Result<ChatReply, String> {
     let effort = cfg.reasoning_effort();
     let payload = openai_body(body, effort).to_string();
     let url = chat_completions_endpoint(&cfg.base_url);
+    validate_endpoint_transport(&url)?;
     let started = std::time::Instant::now();
     let agent = ureq::Agent::new_with_config(
         ureq::Agent::config_builder()
@@ -1136,9 +1160,9 @@ pub fn review(cfg: &Settings, text: &str) -> Result<Vec<Fix>, String> {
             content: format!("Text:\n<<<\n{text}\n>>>"),
         }],
     };
-    crate::log(&format!("review sent: {text:?}"));
+    crate::log(&format!("review sent: {} bytes", text.len()));
     let joined = post(cfg, &body)?;
-    crate::log(&format!("review returned: {joined}"));
+    crate::log(&format!("review returned: {} bytes", joined.len()));
     #[derive(Deserialize)]
     struct R {
         #[serde(default)]

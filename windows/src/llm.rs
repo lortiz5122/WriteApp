@@ -296,6 +296,10 @@ fn parse_url(full_url: &str) -> Result<ParsedUrl, String> {
     if host.is_empty() {
         return Err(format!("Missing host in URL: {full_url}"));
     }
+    let is_loopback = host.eq_ignore_ascii_case("localhost") || host == "127.0.0.1" || host == "[::1]";
+    if !https && !is_loopback {
+        return Err("Refusing to send API credentials over plaintext HTTP to a non-localhost endpoint (use https://).".into());
+    }
     Ok(ParsedUrl {
         https,
         host,
@@ -1198,5 +1202,13 @@ mod tests {
     fn detect_tone_skips_short_text_offline() {
         let cfg = Settings::default();
         assert_eq!(detect_tone(&cfg, "Thanks so").unwrap(), vec![]);
+    }
+
+    #[test]
+    fn parse_url_rejects_remote_plaintext_http() {
+        assert!(parse_url("https://api.anthropic.com/v1/messages").is_ok());
+        assert!(parse_url("http://127.0.0.1:4013/v1/messages").is_ok());
+        assert!(parse_url("http://localhost:11434/v1/chat/completions").is_ok());
+        assert!(parse_url("http://api.example.com/v1/messages").is_err());
     }
 }

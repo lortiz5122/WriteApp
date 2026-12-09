@@ -119,7 +119,7 @@ On first launch, grant **Accessibility** permission to `write` in **System Setti
 - To rebuild and run without reinstalling the LaunchAgent: `./scripts/build.sh --run`
 - Tip: To keep your macOS Accessibility grant across rebuilds, create a local code-signing certificate (default name `writ-dev`, or pass `WRIT_SIGN_IDENTITY="Your Cert"`). Without one, `build.sh` falls back to ad-hoc signing.
 - To reset the Accessibility permission prompt: `tccutil reset Accessibility io.write.app`
-- Logs: `/tmp/write.err.log` (when launched via the LaunchAgent with `WRIT_LOG=1`)
+- Logs: `~/Library/Logs/io.write.app.log` (set `WRIT_LOG=1` when debugging)
 
 ### Windows 11
 
