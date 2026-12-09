@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>write</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F6F7F8;
+    --surface-hover: #EEF1F3;
+    --ink: #1E2025;
+    --muted: #6B6E76;
+    --subtle: #8C9099;
+    --divider: #E6E7EA;
+    --divider-strong: #D9D9D9;
+    --accent: #367C6F;
+    --accent-hover: #2C675C;
+    --accent-soft: rgba(54, 124, 111, 0.11);
+    --cat-0: #ED8A81;
+    --cat-0-bg: rgba(237, 138, 129, 0.22);
+    --cat-1: #3D98E5;
+    --cat-1-bg: rgba(61, 152, 229, 0.20);
+    --cat-2: #F4C14E;
+    --cat-2-bg: rgba(244, 193, 78, 0.24);
+    --cat-3: #8CD15F;
+    --cat-3-bg: rgba(140, 209, 95, 0.22);
+    --chip-bg: #F0F1F3;
+    --chip-hover: #E4E6EA;
+    --link: #2961CC;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input, textarea, .selectable {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .shell {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--bg);
+  }
+
+  .main::-webkit-scrollbar {
+    width: 6px;
+  }
+  .main::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .main::-webkit-scrollbar-thumb {
+    background: rgba(30, 32, 37, 0.16);
+    border-radius: 3px;
+  }
+  .main::-webkit-scrollbar-thumb:hover {
+    background: rgba(30, 32, 37, 0.28);
+  }
+
+  /* Right vertical icon rail (56px, exact macOS Grammarly layout) */
+  .rail {
+    width: 56px;
+    flex-shrink: 0;
+    height: 100%;
+    border-left: 1px solid var(--divider);
+    background: #FAFAFB;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    gap: 2px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .rail::-webkit-scrollbar {
+    width: 0;
+  }
+
+  .rail-btn {
+    position: relative;
+    width: 38px;
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #565B65;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+    flex-shrink: 0;
+  }
+  .rail-btn:hover {
+    background: #ECEEF1;
+    color: var(--ink);
+  }
+  .rail-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .rail-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Floating tooltip for rail icons */
+  .tooltip {
+    position: fixed;
+    right: 64px;
+    max-width: 240px;
+    background: #23252A;
+    color: #F7F8FA;
+    font-size: 12px;
+    line-height: 1.38;
+    padding: 7px 10px;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(4px);
+    transition: opacity 110ms ease, transform 110ms ease;
+    z-index: 999;
+  }
+  .tooltip.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  .tooltip strong {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+
+  /* Header row matching macOS Review suggestions screenshot */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 16px 12px 16px;
+    gap: 10px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #5F636B;
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .btn-fixall {
+    appearance: none;
+    background: #FFFFFF;
+    color: var(--accent);
+    border: 1.5px solid var(--accent);
+    border-bottom-width: 2.5px;
+    border-radius: 7px;
+    padding: 5px 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 120ms ease, transform 80ms ease;
+    white-space: nowrap;
+  }
+  .btn-fixall:hover {
+    background: #F1F8F6;
+  }
+  .btn-fixall:active {
+    transform: translateY(1px);
+  }
+
+  .sub-banner {
+    padding: 0 16px 10px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-undo {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .btn-undo:hover {
+    background: var(--accent-soft);
+  }
+
+  /* 4-column Category Tabs matching macOS screenshot pixel-for-pixel */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--divider-strong);
+    padding: 0 2px;
+  }
+  .tab {
+    position: relative;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 8px 4px 10px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    font-family: inherit;
+    transition: background 120ms ease;
+  }
+  .tab:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 4px;
+    bottom: 6px;
+    width: 1px;
+    background: #EAEBEF;
+  }
+  .tab:hover {
+    background: #F8F9FA;
+  }
+  .tab-bar {
+    width: 38px;
+    height: 3.5px;
+    border-radius: 999px;
+    transition: opacity 120ms ease;
+  }
+  .tab-bar.dim {
+    opacity: 0.30;
+  }
+  .tab-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .tab.active .tab-label {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tab.active::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -1px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Category icon: soft pastel circle + solid dot */
+  .cat-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cat-dot i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: block;
+  }
+  .cat-0 { background: var(--cat-0-bg); }
+  .cat-0 i { background: var(--cat-0); }
+  .cat-1 { background: var(--cat-1-bg); }
+  .cat-1 i { background: var(--cat-1); }
+  .cat-2 { background: var(--cat-2-bg); }
+  .cat-2 i { background: var(--cat-2); }
+  .cat-3 { background: var(--cat-3-bg); }
+  .cat-3 i { background: var(--cat-3); }
+
+  /* Expanded suggestion card */
+  .card-expanded {
+    padding: 16px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 11px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .card-meta .sep {
+    opacity: 0.6;
+    margin: 0 2px;
+  }
+
+  /* Inline sentence diff matching macOS screenshot */
+  .diff-text {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0 0 8px 0;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+  .diff-del {
+    color: #7E7E7E;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.3px;
+  }
+  .diff-ins {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .diff-ins-green {
+    font-weight: 700;
+    color: #1F5E52;
+    background: rgba(54, 124, 111, 0.12);
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  .diff-del-red {
+    color: #9A4842;
+    background: rgba(237, 138, 129, 0.18);
+    text-decoration: line-through;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  .card-explain {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 14px 0;
+    line-height: 1.45;
+  }
+
+  .actions-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: background 120ms ease, transform 80ms ease;
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-alt {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: var(--chip-bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+  .btn-alt:hover {
+    background: var(--chip-hover);
+  }
+
+  .btn-ghost {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn-ghost:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .btn-link {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--link);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 4px 6px;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .btn-link:hover {
+    background: rgba(41, 97, 204, 0.08);
+  }
+
+  /* Collapsed suggestion row */
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--divider);
+    cursor: pointer;
+    transition: background 110ms ease;
+  }
+  .card-row:hover {
+    background: #F7F8FA;
+  }
+  .card-row-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .card-row-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .card-row-preview {
+    font-size: 13.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Generic page container for Ask AI, Humanizer, Tone, Preview, Rewrite, Advice */
+  .page {
+    padding: 16px;
+  }
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .page-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0 0 14px 0;
+    line-height: 1.45;
+  }
+  .section-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    margin: 14px 0 8px 0;
+  }
+
+  .preview-box {
+    background: var(--surface);
+    border: 1px solid #EAECEF;
+    border-radius: 10px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .remaining-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 7px 0;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  .voice-card {
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+  .voice-card:hover {
+    background: #EEF3F1;
+    border-color: rgba(54, 124, 111, 0.30);
+  }
+  .voice-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+  .voice-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .voice-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .voice-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .input-box, .textarea-box {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1.5px solid #D5D8DD;
+    border-radius: 8px;
+    padding: 9px 11px;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+  .input-box:focus, .textarea-box:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(54, 124, 111, 0.14);
+  }
+  .textarea-box {
+    min-height: 78px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+
+  .inline-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .inline-form .input-box {
+    flex: 1;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chip {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: var(--chip-bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 11px;
+    cursor: pointer;
+    transition: background 120ms ease;
+  }
+  .chip:hover {
+    background: var(--chip-hover);
+  }
+
+  .tone-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .tone-emoji {
+    font-size: 24px;
+    width: 32px;
+    text-align: center;
+  }
+  .tone-info {
+    flex: 1;
+  }
+  .tone-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .tone-pct {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .tone-track {
+    height: 5px;
+    background: #E7E9EC;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .tone-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  .advice-card {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .advice-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .advice-reason {
+    font-size: 12.5px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .advice-example {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 6px 9px;
+    border-radius: 6px;
+  }
+
+  .empty-state {
+    padding: 52px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .empty-check {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .busy-wrap {
+    padding: 56px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .spinner {
+    width: 26px;
+    height: 26px;
+    border: 2.5px solid #E3E6EA;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--divider);
+    margin: 14px 0;
+  }
+
+  .voice-result-card {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--divider);
+  }
+  .voice-result-head {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .voice-result-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="main" id="main"></div>
+  <nav class="rail" id="rail"></nav>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const RAIL = [
+  { id: "suggestions", title: "Review suggestions", desc: "Every correctness, clarity, engagement and delivery suggestion", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.3 2.3 4.7-4.8"/>' },
+  { id: "ask", title: "Ask AI", desc: "Tell write in your own words what to do with your text", icon: '<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/>' },
+  { id: "tone", title: "Tone detector", desc: "How your text is likely to sound to a reader", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="9.5" x2="9.01" y2="9.5" stroke-width="2.4"/><line x1="15" y1="9.5" x2="15.01" y2="9.5" stroke-width="2.4"/>' },
+  { id: "paraphrase", title: "Paraphraser", desc: "Say the same thing in different words", icon: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>' },
+  { id: "humanizer", title: "Humanizer", desc: "Rewrite your text in a natural voice", icon: '<circle cx="9" cy="7" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17.5 8.5a4.5 4.5 0 0 1 0 7"/><path d="M20 6a8 8 0 0 1 0 12"/>' },
+  { id: "translate", title: "Translate", desc: "Put your text into another language", icon: '<path d="M5 8l6 6"/><path d="M4 14l6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="M22 22l-5-10-5 10"/><path d="M14 18h6"/>' },
+  { id: "explain", title: "Explain it", desc: "What your text means, in plain words", icon: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.5a2.8 2.8 0 0 1 5.2 1.3c0 1.8-2.6 2.2-2.6 3.7"/><line x1="12" y1="17.5" x2="12.01" y2="17.5" stroke-width="2.4"/>' },
+  { id: "summarize", title: "Summarize", desc: "The main points in a few sentences", icon: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="15" y2="13"/><line x1="7" y1="17" x2="12" y2="17"/>' },
+  { id: "expand", title: "Expand", desc: "Add detail and examples to your text", icon: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>' },
+  { id: "improve", title: "Improve", desc: "Clearer flow and better word choice", icon: '<path d="M15 4l5 5L8 21H3v-5L15 4z"/><path d="M12.5 6.5l5 5"/>' },
+  { id: "professional", title: "Sound professional", desc: "Polished and credible for work", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
+  { id: "confident", title: "Sound confident", desc: "Decisive, without weak hedges", icon: '<polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>' },
+  { id: "friendly", title: "Sound friendly", desc: "Warm and approachable", icon: '<path d="M12 21s-7-4.5-9-9a5.4 5.4 0 0 1 9-5.3A5.4 5.4 0 0 1 21 12c-2 4.5-9 9-9 9z"/>' },
+  { id: "concise", title: "Make it concise", desc: "The same points in fewer words", icon: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>' },
+  { id: "ideas", title: "Writing ideas", desc: "Concrete ways to strengthen your text", icon: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>' },
+  { id: "review", title: "Review for issues", desc: "What a careful editor would point out", icon: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>' },
+];
+
+const QUICK_CHIPS = [
+  ["Improve", "improve"], ["Paraphrase", "paraphrase"], ["Concise", "concise"],
+  ["Expand", "expand"], ["Summarize", "summarize"], ["Translate", "translate"],
+  ["Explain", "explain"], ["Professional", "professional"], ["Friendly", "friendly"],
+];
+
+const TONE_CHIPS = [
+  ["Professional", "professional"], ["Confident", "confident"], ["Friendly", "friendly"],
+  ["Diplomatic", "diplomatic"], ["Formal", "formal"], ["Casual", "casual"],
+];
+
+const LANGUAGES = ["Spanish", "French", "German", "Portuguese", "Japanese", "Chinese"];
+
+function send(msg) {
+  if (window.ipc && window.ipc.postMessage) {
+    window.ipc.postMessage(JSON.stringify(msg));
+  }
+}
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderSegments(segs, colored) {
+  return (segs || []).map(seg => {
+    if (seg.k === "del") {
+      return `<span class="${colored ? "diff-del-red" : "diff-del"}">${esc(seg.t)}</span>`;
+    }
+    if (seg.k === "ins") {
+      return `<span class="${colored ? "diff-ins-green" : "diff-ins"}">${esc(seg.t)}</span>`;
+    }
+    return esc(seg.t);
+  }).join("");
+}
+
+function buildRail(activeRail) {
+  const rail = document.getElementById("rail");
+  const tip = document.getElementById("tooltip");
+  rail.innerHTML = RAIL.map(r => `
+    <button class="rail-btn ${activeRail === r.id ? "active" : ""}" data-rail="${r.id}" data-title="${esc(r.title)}" data-desc="${esc(r.desc)}">
+      <svg viewBox="0 0 24 24">${r.icon}</svg>
+    </button>
+  `).join("");
+  rail.querySelectorAll(".rail-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      tip.classList.remove("show");
+      send({ type: "rail", id: btn.dataset.rail });
+    });
+    btn.addEventListener("mouseenter", () => {
+      const rect = btn.getBoundingClientRect();
+      tip.innerHTML = `<strong>${esc(btn.dataset.title)}</strong>${esc(btn.dataset.desc)}`;
+      const top = Math.max(8, Math.min(window.innerHeight - 64, rect.top + rect.height / 2 - 22));
+      tip.style.top = top + "px";
+      tip.classList.add("show");
+    });
+    btn.addEventListener("mouseleave", () => {
+      tip.classList.remove("show");
+    });
+  });
+}
+
+function bindFocusInputs(root) {
+  root.querySelectorAll("input, textarea").forEach(el => {
+    el.addEventListener("mousedown", () => send({ type: "focus_window" }));
+  });
+}
+
+function renderSuggestions(s) {
+  const main = document.getElementById("main");
+  const title = s.scoped ? "Selected text" : "Review suggestions";
+  let html = `
+    <div class="header">
+      <div class="header-left">
+        <h1 class="title">${esc(title)}</h1>
+        <span class="count-badge">${s.total}</span>
+      </div>
+      ${s.fixable > 0 ? `<button class="btn-fixall" id="btn-fixall" title="Preview and apply all ${s.fixable} fixes">Fix all</button>` : ""}
+    </div>
+  `;
+
+  if (s.scoped) {
+    html += `<div class="sub-banner">Only the selected text is checked and changed.</div>`;
+  }
+  if (s.can_undo) {
+    html += `<div class="sub-banner"><span>✓ Change made.</span><button class="btn-undo" id="btn-undo">Undo</button></div>`;
+  }
+
+  // 4-column category tabs (Correctness, Clarity, Engagement, Delivery)
+  const tabs = [
+    { id: 1, name: "Correctness", color: "var(--cat-0)", count: s.counts[0] || 0 },
+    { id: 2, name: "Clarity",     color: "var(--cat-1)", count: s.counts[1] || 0 },
+    { id: 3, name: "Engagement",  color: "var(--cat-3)", count: s.counts[2] || 0 },
+    { id: 4, name: "Delivery",    color: "var(--cat-2)", count: s.counts[3] || 0 },
+  ];
+  html += `<div class="tabs">` + tabs.map(t => {
+    const active = s.filter === t.id;
+    const dim = t.count === 0 && !active;
+    return `
+      <button class="tab ${active ? "active" : ""}" data-tab="${t.id}">
+        <span class="tab-bar ${dim ? "dim" : ""}" style="background:${t.color}"></span>
+        <span class="tab-label">${t.name}</span>
+      </button>
+    `;
+  }).join("") + `</div>`;
+
+  if (!s.has_target) {
+    html += `
+      <div class="empty-state">
+        write can’t see the text in this app.<br/>Click into a text field to see its suggestions.
+      </div>
+    `;
+  } else if (!s.groups || s.groups.length === 0) {
+    const msg = s.total === 0
+      ? `<div class="empty-check">✓</div><div>Looks good. No suggestions right now.</div>`
+      : `<div>Nothing in this category.</div>`;
+    html += `<div class="empty-state">${msg}</div>`;
+  } else {
+    s.groups.forEach((g, idx) => {
+      if (idx === s.expanded) {
+        html += `
+          <div class="card-expanded">
+            <div class="card-meta">
+              <span class="cat-dot cat-${g.severity}"><i></i></span>
+              <span>${esc(g.category)} <span class="sep">·</span> ${esc(g.title)}</span>
+            </div>
+            <div class="diff-text">${renderSegments(g.segments, false)}</div>
+            ${g.explanation ? `<div class="card-explain">${esc(g.explanation)}</div>` : ""}
+            <div class="actions-row">
+              ${g.fixable ? `<button class="btn-primary" data-accept="${idx}">Accept</button>` : ""}
+              ${(g.alts || []).map((alt, ai) => `<button class="btn-alt" data-alt="${idx}:${ai}">${esc(alt || "(remove)")}</button>`).join("")}
+              <button class="btn-ghost" data-dismiss="${idx}">Dismiss</button>
+              ${g.can_learn ? `<button class="btn-ghost" data-learn="${idx}">Add to dictionary</button>` : ""}
+            </div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="card-row" data-expand="${idx}">
+            <span class="cat-dot cat-${g.severity}"><i></i></span>
+            <div class="card-row-body">
+              <div class="card-row-title">${esc(g.title)}</div>
+              <div class="card-row-preview">${esc(g.preview)}</div>
+            </div>
+          </div>
+        `;
+      }
+    });
+  }
+
+  main.innerHTML = html;
+
+  const fixBtn = document.getElementById("btn-fixall");
+  if (fixBtn) fixBtn.addEventListener("click", () => send({ type: "fix_all" }));
+  const undoBtn = document.getElementById("btn-undo");
+  if (undoBtn) undoBtn.addEventListener("click", () => send({ type: "undo" }));
+  main.querySelectorAll("[data-tab]").forEach(el => el.addEventListener("click", () => send({ type: "tab", filter: Number(el.dataset.tab) })));
+  main.querySelectorAll("[data-expand]").forEach(el => el.addEventListener("click", () => send({ type: "expand", index: Number(el.dataset.expand) })));
+  main.querySelectorAll("[data-accept]").forEach(el => el.addEventListener("click", () => send({ type: "accept_group", index: Number(el.dataset.accept) })));
+  main.querySelectorAll("[data-alt]").forEach(el => el.addEventListener("click", () => {
+    const [gi, ai] = el.dataset.alt.split(":").map(Number);
+    send({ type: "accept_alt", group: gi, alt: ai });
+  }));
+  main.querySelectorAll("[data-dismiss]").forEach(el => el.addEventListener("click", () => send({ type: "dismiss_group", index: Number(el.dataset.dismiss) })));
+  main.querySelectorAll("[data-learn]").forEach(el => el.addEventListener("click", () => send({ type: "learn_group", index: Number(el.dataset.learn) })));
+}
+
+function renderView(s) {
+  const main = document.getElementById("main");
+  if (s.kind === "suggestions") {
+    renderSuggestions(s);
+    return;
+  }
+  if (s.kind === "busy") {
+    main.innerHTML = `
+      <div class="busy-wrap">
+        <div class="spinner"></div>
+        <div>${esc(s.message)}</div>
+      </div>
+    `;
+    return;
+  }
+  if (s.kind === "error") {
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">write</h1></div>
+        <p class="page-sub" style="color:var(--ink)">${esc(s.message)}</p>
+        <div class="actions-row">
+          <button class="btn-primary" id="btn-back">Back to suggestions</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
+    return;
+  }
+  if (s.kind === "preview") {
+    const n = s.change_count || 0;
+    const sub = n === 0 ? "nothing to change" : (n === 1 ? "1 change" : `${n} changes`);
+    let html = `
+      <div class="page">
+        <div class="page-head">
+          <h1 class="title">Fix all</h1>
+          <span style="font-size:12.5px;color:var(--muted)">${sub}</span>
+        </div>
+    `;
+    if (n > 0) {
+      html += `<div class="preview-box selectable">${renderSegments(s.segments, true)}</div>`;
+    } else {
+      html += `<p class="page-sub">✓ Nothing Fix all can change on its own.</p>`;
+    }
+    if (s.remaining && s.remaining.length > 0) {
+      html += `<div class="section-label">Still needs you (${s.remaining.length})</div>`;
+      s.remaining.forEach(r => {
+        html += `
+          <div class="remaining-item">
+            <span class="cat-dot cat-${r.severity}"><i></i></span>
+            <div><strong>${esc(r.title)}:</strong> “${esc(r.preview)}”</div>
+          </div>
+        `;
+      });
+    }
+    html += `
+      <div class="divider"></div>
+      <div class="actions-row">
+        ${n > 0 ? `<button class="btn-primary" id="btn-apply-plan">${n === 1 ? "Apply 1 change" : `Apply all ${n} changes`}</button>` : ""}
+        <button class="btn-ghost" id="btn-cancel-plan">${n > 0 ? "Cancel" : "Back"}</button>
+      </div>
+      </div>
+    `;
+    main.innerHTML = html;
+    const ap = document.getElementById("btn-apply-plan");
+    if (ap) ap.addEventListener("click", () => send({ type: "apply_plan" }));
+    document.getElementById("btn-cancel-plan").addEventListener("click", () => send({ type: "back" }));
+    return;
+  }
+  if (s.kind === "rewrite") {
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">${esc(s.title)}</h1></div>
+        <div class="preview-box selectable">${esc(s.text)}</div>
+        <div class="actions-row">
+          <button class="btn-primary" id="btn-apply-rw">Replace text</button>
+          <button class="btn-link" id="btn-copy">Copy</button>
+          <button class="btn-ghost" id="btn-back">Back</button>
+        </div>
+        <div class="divider"></div>
+        <div class="section-label">Try another</div>
+        <div class="chips">
+          ${QUICK_CHIPS.map(([lbl, id]) => `<button class="chip" data-rail="${id}">${lbl}</button>`).join("")}
+        </div>
+      </div>
+    `;
+    document.getElementById("btn-apply-rw").addEventListener("click", () => send({ type: "apply_rewrite" }));
+    document.getElementById("btn-copy").addEventListener("click", () => {
+      send({ type: "copy" });
+      const c = document.getElementById("btn-copy");
+      c.textContent = "Copied ✓";
+      setTimeout(() => c.textContent = "Copy", 1200);
+    });
+    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
+    main.querySelectorAll("[data-rail]").forEach(el => el.addEventListener("click", () => send({ type: "rail", id: el.dataset.rail })));
+    return;
+  }
+  if (s.kind === "advice") {
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">${esc(s.title)}</h1></div>
+        ${(s.items || []).map(it => `
+          <div class="advice-card">
+            <div class="advice-title">${esc(it.title)}</div>
+            <div class="advice-reason">${esc(it.reason)}</div>
+            ${it.example ? `<div class="advice-example">e.g. ${esc(it.example)}</div>` : ""}
+          </div>
+        `).join("") || `<p class="page-sub">No items returned.</p>`}
+        <div style="margin-top:14px" class="actions-row">
+          <button class="btn-ghost" id="btn-back">‹ Back to suggestions</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
+    return;
+  }
+  if (s.kind === "tone") {
+    let body = "";
+    if (!s.tones || s.tones.length === 0) {
+      body = `<p class="page-sub">To detect a tone, write needs 3 words or more.</p>`;
+    } else {
+      body = s.tones.map(t => `
+        <div class="tone-row">
+          <div class="tone-emoji">${esc(t.emoji)}</div>
+          <div class="tone-info">
+            <div class="tone-label-row">
+              <span>${esc(t.label)}</span>
+              <span class="tone-pct">${Math.round(t.score * 100)}%</span>
+            </div>
+            <div class="tone-track"><div class="tone-fill" style="width:${Math.round(Math.max(4, Math.min(100, t.score * 100)))}%"></div></div>
+          </div>
+        </div>
+      `).join("");
+    }
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">Tone</h1></div>
+        <p class="page-sub">How your text is likely to sound to a reader.</p>
+        ${body}
+        <div class="divider"></div>
+        <div class="section-label">Change the tone</div>
+        <div class="chips">
+          ${TONE_CHIPS.map(([lbl, id]) => `<button class="chip" data-rail="${id}">${lbl}</button>`).join("")}
+        </div>
+      </div>
+    `;
+    main.querySelectorAll("[data-rail]").forEach(el => el.addEventListener("click", () => send({ type: "rail", id: el.dataset.rail })));
+    return;
+  }
+  if (s.kind === "ask") {
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">Ask AI</h1></div>
+        <p class="page-sub">About ${s.scoped ? "the selected text" : "the whole text"}. Say what you want, for example “make it shorter and friendlier”.</p>
+        <textarea class="textarea-box" id="ask-input" placeholder="Tell write what to do with this text"></textarea>
+        <div class="actions-row" style="margin-top:10px">
+          <button class="btn-primary" id="btn-ask-send">Send</button>
+          <button class="btn-ghost" id="btn-back">Back</button>
+        </div>
+        <div class="divider"></div>
+        <div class="section-label">Or pick one</div>
+        <div class="chips">
+          ${QUICK_CHIPS.map(([lbl, id]) => `<button class="chip" data-rail="${id}">${lbl}</button>`).join("")}
+        </div>
+      </div>
+    `;
+    bindFocusInputs(main);
+    const inp = document.getElementById("ask-input");
+    const submit = () => {
+      const val = inp.value.trim();
+      if (val) send({ type: "run_ask", prompt: val });
+    };
+    document.getElementById("btn-ask-send").addEventListener("click", submit);
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submit();
+      }
+    });
+    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
+    main.querySelectorAll("[data-rail]").forEach(el => el.addEventListener("click", () => send({ type: "rail", id: el.dataset.rail })));
+    return;
+  }
+  if (s.kind === "translate") {
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">Translate</h1></div>
+        <p class="page-sub">Put ${s.scoped ? "the selected text" : "your text"} into another language.</p>
+        <div class="inline-form">
+          <input class="input-box" id="lang-input" value="Spanish" placeholder="Target language" />
+          <button class="btn-primary" id="btn-translate">Translate</button>
+        </div>
+        <div class="section-label">Popular languages</div>
+        <div class="chips">
+          ${LANGUAGES.map(l => `<button class="chip" data-lang="${l}">${l}</button>`).join("")}
+        </div>
+        <div style="margin-top:14px">
+          <button class="btn-ghost" id="btn-back">‹ Back to suggestions</button>
+        </div>
+      </div>
+    `;
+    bindFocusInputs(main);
+    const inp = document.getElementById("lang-input");
+    const go = lang => send({ type: "run_translate", language: (lang || inp.value).trim() || "Spanish" });
+    document.getElementById("btn-translate").addEventListener("click", () => go());
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    main.querySelectorAll("[data-lang]").forEach(el => el.addEventListener("click", () => go(el.dataset.lang)));
+    document.getElementById("btn-back").addEventListener("click", () => send({ type: "back" }));
+    return;
+  }
+  if (s.kind === "humanizer") {
+    main.innerHTML = `
+      <div class="page">
+        <div class="page-head"><h1 class="title">Humanizer</h1></div>
+        <p class="page-sub">Rewrite ${s.scoped ? "the selected text" : "your text"} in a voice. Each changed paragraph comes as a suggestion to accept or dismiss.</p>
+        <div class="section-label">Adopt a voice</div>
+        ${(s.voices || []).map((v, i) => `
+          <div class="voice-card" data-voice="${i}">
+            <div class="voice-card-top">
+              <span class="voice-name">${esc(v.name)}</span>
+              ${i === 0 ? `<span class="voice-badge">Reduce AI score</span>` : ""}
+            </div>
+            <div class="voice-desc">${esc(v.desc)}</div>
+          </div>
+        `).join("")}
+        <div class="section-label">Describe a voice</div>
+        <div class="inline-form">
+          <input class="input-box" id="voice-input" placeholder="e.g. warm, short sentences, no jargon" />
+          <button class="btn-primary" id="btn-voice-use">Use</button>
+        </div>
+      </div>
+    `;
+    bindFocusInputs(main);
+    main.querySelectorAll("[data-voice]").forEach(el => el.addEventListener("click", () => send({ type: "run_voice", index: Number(el.dataset.voice) })));
+    const inp = document.getElementById("voice-input");
+    const useCustom = () => send({ type: "run_voice_custom", style: inp.value.trim() });
+    document.getElementById("btn-voice-use").addEventListener("click", useCustom);
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") useCustom(); });
+    return;
+  }
+  if (s.kind === "voice_results") {
+    const items = s.items || [];
+    let html = `
+      <div class="page">
+        <div class="page-head">
+          <h1 class="title">${esc(s.voice_name)}</h1>
+          ${items.length > 0 ? `<button class="btn-primary" id="btn-accept-all-voices" style="padding:5px 12px;font-size:12px">Accept all</button>` : ""}
+        </div>
+    `;
+    if (items.length === 0) {
+      html += `<p class="page-sub">✓ Nothing to change: your text already fits this voice.</p>`;
+    } else {
+      html += `<p class="page-sub">${items.length} suggestion${items.length === 1 ? "" : "s"}</p>`;
+      items.forEach((it, i) => {
+        html += `
+          <div class="voice-result-card">
+            <div class="voice-result-head">${esc(it.label)}</div>
+            ${it.note ? `<div class="voice-result-note">Only you know: ${esc(it.note)}</div>` : ""}
+            <div class="diff-text" style="font-size:13.5px;margin-bottom:10px">${renderSegments(it.segments, true)}</div>
+            <div class="actions-row">
+              <button class="btn-primary" style="padding:6px 14px;font-size:12.5px" data-v-accept="${i}">Accept</button>
+              <button class="btn-ghost" data-v-dismiss="${i}">Dismiss</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+    html += `<div style="margin-top:12px"><button class="btn-link" id="btn-all-voices">‹ All voices</button></div></div>`;
+    main.innerHTML = html;
+    const aa = document.getElementById("btn-accept-all-voices");
+    if (aa) aa.addEventListener("click", () => send({ type: "accept_all_voices" }));
+    main.querySelectorAll("[data-v-accept]").forEach(el => el.addEventListener("click", () => send({ type: "accept_voice", index: Number(el.dataset.vAccept) })));
+    main.querySelectorAll("[data-v-dismiss]").forEach(el => el.addEventListener("click", () => send({ type: "dismiss_voice", index: Number(el.dataset.vDismiss) })));
+    document.getElementById("btn-all-voices").addEventListener("click", () => send({ type: "rail", id: "humanizer" }));
+  }
+}
+
+window.__render = function(state) {
+  buildRail(state.active_rail || "suggestions");
+  renderView(state);
+};
+
+// Request initial render once loaded.
+send({ type: "ready" });
+</script>
+</body>
+</html>

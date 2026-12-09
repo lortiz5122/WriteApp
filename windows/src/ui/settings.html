@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>write Settings</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --ink: #1C1C1C;
+    --tab-grey: #555555;
+    --desc-grey: #6B6B6B;
+    --rule: #E4E4E7;
+    --green: #367C6F;
+    --green-hover: #2C675C;
+    --off-track: #C4C4C4;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input, select {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+
+  .top {
+    padding: 10px 28px 0 28px;
+    flex-shrink: 0;
+  }
+
+  .ver {
+    text-align: right;
+    font-size: 11px;
+    color: var(--desc-grey);
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    margin: 0 0 18px 0;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid #D9D9D9;
+  }
+  .tab {
+    position: relative;
+    appearance: none;
+    border: none;
+    background: transparent;
+    padding: 0 0 10px 0;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--tab-grey);
+    cursor: pointer;
+  }
+  .tab:hover {
+    color: var(--ink);
+  }
+  .tab.active {
+    color: var(--green);
+    font-weight: 700;
+  }
+  .tab.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.5px;
+    background: var(--green);
+    border-radius: 2px;
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 28px 24px 28px;
+  }
+  .content::-webkit-scrollbar {
+    width: 6px;
+  }
+  .content::-webkit-scrollbar-thumb {
+    background: rgba(28, 28, 28, 0.16);
+    border-radius: 3px;
+  }
+
+  .section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0 4px 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    border-top: 1px solid var(--rule);
+  }
+  .section.first {
+    border-top: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .row.no-border {
+    border-bottom: none;
+  }
+  .row-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .row-title {
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .row.dim .row-title {
+    color: var(--desc-grey);
+  }
+  .row-desc {
+    font-size: 12px;
+    color: var(--desc-grey);
+    margin-top: 2px;
+    word-break: break-word;
+  }
+
+  /* Grammarly green toggle switch */
+  .switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--off-track);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 150ms ease, opacity 150ms ease;
+  }
+  .switch.on {
+    background: var(--green);
+  }
+  .switch.disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    transition: transform 150ms ease;
+  }
+  .switch.on::after {
+    transform: translateX(16px);
+  }
+
+  .shortcut {
+    font-size: 13px;
+    color: var(--tab-grey);
+    white-space: nowrap;
+  }
+
+  .link-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--green);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .link-btn:hover {
+    background: rgba(54, 124, 111, 0.10);
+  }
+
+  select.picker {
+    width: 196px;
+    flex-shrink: 0;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1px solid #CFD3D9;
+    border-radius: 7px;
+    padding: 6px 10px;
+    outline: none;
+    cursor: pointer;
+  }
+  select.picker:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2.5px rgba(54, 124, 111, 0.15);
+  }
+
+  .inline-editor {
+    padding: 8px 0 14px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .text-input {
+    flex: 1;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 1.5px solid #D0D4DA;
+    border-radius: 7px;
+    padding: 7px 10px;
+    outline: none;
+  }
+  .text-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2.5px rgba(54, 124, 111, 0.14);
+  }
+  .btn-save {
+    appearance: none;
+    border: none;
+    border-radius: 7px;
+    background: var(--green);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    cursor: pointer;
+  }
+  .btn-save:hover {
+    background: var(--green-hover);
+  }
+
+  .btn-full {
+    width: 100%;
+    margin-top: 20px;
+    appearance: none;
+    border: none;
+    border-radius: 8px;
+    background: var(--green);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 11px 16px;
+    cursor: pointer;
+  }
+  .btn-full:hover {
+    background: var(--green-hover);
+  }
+
+  .note {
+    font-size: 12px;
+    color: var(--desc-grey);
+    margin-top: 12px;
+    line-height: 1.45;
+  }
+  .status-toast {
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    background: rgba(54, 124, 111, 0.10);
+    color: #1F5B4F;
+  }
+  .status-toast.err {
+    background: rgba(237, 138, 129, 0.18);
+    color: #8E2C25;
+  }
+  .para {
+    font-size: 13px;
+    color: var(--tab-grey);
+    margin: 14px 0 8px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="ver" id="ver">write (0.1.0)</div>
+    <h1>Settings</h1>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="0">Customization</button>
+      <button class="tab" data-tab="1">Account</button>
+      <button class="tab" data-tab="2">Block List</button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<script>
+let currentState = null;
+let showKeyEditor = false;
+let showCliEditor = false;
+
+function send(msg) {
+  if (window.ipc && window.ipc.postMessage) {
+    window.ipc.postMessage(JSON.stringify(msg));
+  }
+}
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function rowSwitch(key, title, desc, on, disabled, noBorder) {
+  return `
+    <div class="row ${disabled ? "dim" : ""} ${noBorder ? "no-border" : ""}">
+      <div class="row-text">
+        <div class="row-title">${esc(title)}</div>
+        ${desc ? `<div class="row-desc">${esc(desc)}</div>` : ""}
+      </div>
+      <button class="switch ${on ? "on" : ""} ${disabled ? "disabled" : ""}" data-toggle="${key}" ${disabled ? "disabled" : ""}></button>
+    </div>
+  `;
+}
+
+function render(s) {
+  currentState = s;
+  document.getElementById("ver").textContent = `write (${s.version})`;
+  document.querySelectorAll("#tabs .tab").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.tab) === s.tab);
+  });
+
+  const c = document.getElementById("content");
+  if (s.tab === 0) {
+    c.innerHTML =
+      rowSwitch("enabled", "Check my writing", "Underlines and suggestions in every app", s.enabled, false, true) +
+      `<div class="section">Suggestions</div>` +
+      rowSwitch("correctness", "Correctness", "Spelling, grammar and punctuation", s.correctness, !s.enabled, false) +
+      rowSwitch("clarity", "Clarity", "Concise phrasing and readability", s.clarity, !s.enabled, false) +
+      rowSwitch("delivery", "Delivery", "Tone, formality and hedging", s.delivery, !s.enabled, false) +
+      rowSwitch("engagement", "Engagement", "Vocabulary and style", s.engagement, !s.enabled, false) +
+      rowSwitch("show_pill", "Show while writing", "The floating button next to the text you are writing", s.show_pill, false, true) +
+      `<div class="section">Shortcuts</div>` +
+      `<div class="row"><div class="row-text"><div class="row-title">Open write</div></div><span class="shortcut">Ctrl + Alt + G</span></div>` +
+      `<div class="row"><div class="row-text"><div class="row-title">Rewrite selection</div></div><span class="shortcut">Ctrl + Shift + .</span></div>` +
+      rowSwitch("startup", "Launch at startup", s.startup ? "Starts automatically when you sign in to Windows." : "Off. Turn on to start write automatically at login.", s.startup, false, true) +
+      `<div class="section">Generative AI</div>` +
+      rowSwitch("ai", "Use the AI model for rewrites, tones and proofreading", null, s.ai, false, true);
+
+    c.querySelectorAll("[data-toggle]").forEach(el => {
+      el.addEventListener("click", () => {
+        if (!el.disabled) send({ type: "toggle", key: el.dataset.toggle });
+      });
+    });
+  } else if (s.tab === 1) {
+    const provOpts = s.providers.map(p => `<option value="${esc(p.id)}" ${p.id === s.provider ? "selected" : ""}>${esc(p.label)}</option>`).join("");
+    const modelOpts = s.models.map(m => `<option value="${esc(m.id)}" ${m.id === s.model ? "selected" : ""}>${esc(m.label)}</option>`).join("");
+    let html = `
+      <div class="row">
+        <div class="row-text">
+          <div class="row-title">AI service</div>
+          <div class="row-desc">${esc(s.provider_desc)}</div>
+        </div>
+        <select class="picker" id="pick-provider">${provOpts}</select>
+      </div>
+      <div class="row">
+        <div class="row-text">
+          <div class="row-title">Model</div>
+          <div class="row-desc">${esc(s.model)}</div>
+        </div>
+        <select class="picker" id="pick-model">${modelOpts}</select>
+      </div>
+    `;
+
+    if (s.provider === "experiential") {
+      const effOpts = [["minimal","Minimal"],["low","Low"],["medium","Medium"],["high","High"]]
+        .map(([k, lbl]) => `<option value="${k}" ${k === s.effort ? "selected" : ""}>${lbl}</option>`).join("");
+      html += `
+        <div class="row">
+          <div class="row-text"><div class="row-title">Reasoning effort</div></div>
+          <select class="picker" id="pick-effort">${effOpts}</select>
+        </div>
+        <div class="row ${showKeyEditor ? "no-border" : ""}">
+          <div class="row-text">
+            <div class="row-title">Experiential API key</div>
+            <div class="row-desc">${esc(s.key_status)}</div>
+          </div>
+          <button class="link-btn" id="btn-toggle-key">${s.key_set ? "Change" : "Enter key"}</button>
+        </div>
+        ${showKeyEditor ? `
+          <div class="inline-editor">
+            <input class="text-input" type="password" id="key-input" placeholder="Paste Experiential API key" />
+            <button class="btn-save" id="btn-save-key">Save</button>
+          </div>
+        ` : ""}
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Endpoint</div>
+            <div class="row-desc">${esc(s.endpoint || "api.experientiallabs.ai")}</div>
+          </div>
+        </div>
+      `;
+    } else if (s.provider === "anthropic") {
+      html += `
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">API key</div>
+            <div class="row-desc">${s.anthropic_key_set ? "Set" : "Not set"}</div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-text">
+            <div class="row-title">Endpoint</div>
+            <div class="row-desc">${esc(s.endpoint || "api.anthropic.com")}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const cliName = s.provider === "agy" ? "agy CLI" : "Claude CLI";
+      html += `
+        <div class="row ${showCliEditor ? "no-border" : ""}">
+          <div class="row-text">
+            <div class="row-title">${cliName}</div>
+            <div class="row-desc">${esc(s.cli_status)}</div>
+          </div>
+          <button class="link-btn" id="btn-toggle-cli">Set path</button>
+        </div>
+        ${showCliEditor ? `
+          <div class="inline-editor">
+            <input class="text-input" type="text" id="cli-input" value="${esc(s.cli_override)}" placeholder="Leave blank for auto-detect" />
+            <button class="btn-save" id="btn-save-cli">Save</button>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    html += `
+      <div class="row no-border">
+        <div class="row-text">
+          <div class="row-title">Settings file</div>
+          <div class="row-desc">${esc(s.settings_path)}</div>
+        </div>
+        <button class="link-btn" id="btn-open-json">Open</button>
+      </div>
+      ${s.toast ? `<div class="status-toast ${s.toast_err ? "err" : ""}">${esc(s.toast)}</div>` : ""}
+      <div class="note">Changes save immediately and take effect on the next check.</div>
+    `;
+    c.innerHTML = html;
+
+    document.getElementById("pick-provider").addEventListener("change", e => {
+      showKeyEditor = false;
+      showCliEditor = false;
+      send({ type: "provider", value: e.target.value });
+    });
+    document.getElementById("pick-model").addEventListener("change", e => send({ type: "model", value: e.target.value }));
+    const pe = document.getElementById("pick-effort");
+    if (pe) pe.addEventListener("change", e => send({ type: "effort", value: e.target.value }));
+    const tk = document.getElementById("btn-toggle-key");
+    if (tk) tk.addEventListener("click", () => { showKeyEditor = !showKeyEditor; render(currentState); });
+    const sk = document.getElementById("btn-save-key");
+    if (sk) sk.addEventListener("click", () => {
+      const val = document.getElementById("key-input").value.trim();
+      showKeyEditor = false;
+      send({ type: "save_key", key: val });
+    });
+    const tc = document.getElementById("btn-toggle-cli");
+    if (tc) tc.addEventListener("click", () => { showCliEditor = !showCliEditor; render(currentState); });
+    const sc = document.getElementById("btn-save-cli");
+    if (sc) sc.addEventListener("click", () => {
+      const val = document.getElementById("cli-input").value.trim();
+      showCliEditor = false;
+      send({ type: "save_cli", path: val });
+    });
+    document.getElementById("btn-open-json").addEventListener("click", () => send({ type: "open_json" }));
+  } else {
+    let html = `<p class="para">write works across apps you write in. You can turn off write for specific apps from the system tray menu.</p>`;
+    if (!s.blocked || s.blocked.length === 0) {
+      html += `<div class="section first">Blocked by you</div><div class="note">You haven’t turned off write for any apps.</div>`;
+    } else {
+      html += `<div class="section first">Blocked by you</div>`;
+      s.blocked.forEach((b, i) => {
+        html += `
+          <div class="row">
+            <div class="row-text">
+              <div class="row-title">${esc(b.name)}</div>
+              ${b.detail ? `<div class="row-desc">${esc(b.detail)}</div>` : ""}
+            </div>
+            <button class="link-btn" data-unblock="${i}">Turn on</button>
+          </div>
+        `;
+      });
+      html += `<button class="btn-full" id="btn-turn-on-all">Turn on all</button>`;
+    }
+    c.innerHTML = html;
+    c.querySelectorAll("[data-unblock]").forEach(el => el.addEventListener("click", () => send({ type: "unblock", index: Number(el.dataset.unblock) })));
+    const all = document.getElementById("btn-turn-on-all");
+    if (all) all.addEventListener("click", () => send({ type: "unblock_all" }));
+  }
+}
+
+document.querySelectorAll("#tabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => send({ type: "tab", tab: Number(btn.dataset.tab) }));
+});
+
+window.__render = render;
+send({ type: "ready" });
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+      Name="write"
+      Manufacturer="write"
+      Version="$(var.ProductVersion)"
+      UpgradeCode="8D3E6A41-2F9B-4C7A-B10E-7F8A3C9D2E54"
+      Scope="perUser"
+      Language="1033">
+
+    <MajorUpgrade
+        DowngradeErrorMessage="A newer version of [ProductName] is already installed."
+        AllowSameVersionUpgrades="yes" />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="WriteIcon.ico" SourceFile="$(var.AssetsDir)\write.ico" />
+    <Property Id="ARPPRODUCTICON" Value="WriteIcon.ico" />
+    <Property Id="ARPCOMMENTS" Value="System-wide writing assistant for Windows 11" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/lortiz5122/writ" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="write" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="write" />
+    </StandardDirectory>
+
+    <ComponentGroup Id="ProductComponents">
+      <Component Id="MainExecutable" Directory="INSTALLFOLDER" Guid="4B7C2A19-9E31-4D8F-8A2C-5E1B9F3C7D01">
+        <RegistryValue
+            Root="HKCU"
+            Key="Software\io.write.app"
+            Name="InstallDir"
+            Type="string"
+            Value="[INSTALLFOLDER]"
+            KeyPath="yes" />
+        <File Id="WriteExe" Source="$(var.BuildDir)\write.exe" />
+        <File Id="WebView2LoaderDll" Source="$(var.BuildDir)\WebView2Loader.dll" />
+        <RegistryValue
+            Root="HKCU"
+            Key="Software\Microsoft\Windows\CurrentVersion\Run"
+            Name="write"
+            Type="string"
+            Value="&quot;[INSTALLFOLDER]write.exe&quot;" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+
+      <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="6E2A8F14-7C5D-4B92-9A3E-1D4F8B2C6E77">
+        <Shortcut
+            Id="WriteStartMenuShortcut"
+            Name="write"
+            Description="System-wide writing assistant"
+            Target="[INSTALLFOLDER]write.exe"
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="WriteIcon.ico" />
+        <RemoveFolder Id="CleanProgramMenuDir" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue
+            Root="HKCU"
+            Key="Software\io.write.app"
+            Name="StartMenuShortcut"
+            Type="integer"
+            Value="1"
+            KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="write" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>

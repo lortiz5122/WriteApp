@@ -1,0 +1,22 @@
+[package]
+name = "write"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+objc2 = { version = "0.6", features = ["exception"] }
+objc2-foundation = { version = "0.3", features = ["NSString", "NSArray", "NSDictionary", "NSData", "NSAttributedString", "NSGeometry", "NSValue", "NSSet"] }
+objc2-app-kit = { version = "0.3", features = ["NSWindow", "NSPanel", "NSView", "NSColor", "NSBezierPath", "NSResponder", "NSStatusBar", "NSStatusItem", "NSMenu", "NSMenuItem", "NSPopUpButton", "NSSpellChecker", "NSGraphics", "NSApplication", "NSRunningApplication", "NSWorkspace", "NSScreen", "NSEvent", "NSFont", "NSText", "NSTextView", "NSButton", "NSStackView", "NSTrackingArea", "NSAppearance", "NSSound", "NSViewController", "NSLayoutConstraint", "NSScrollView", "NSStringDrawing", "NSControl", "NSSecureTextField", "NSAlert", "NSClipView", "NSAccessibilityProtocols", "NSAttributedString", "NSBitmapImageRep", "NSImageRep", "NSGraphicsContext"] }
+objc2-application-services = { version = "0.3", features = ["AXUIElement", "AXValue", "AXError", "HIServices"] }
+objc2-core-foundation = { version = "0.3", features = ["CFDictionary"] }
+objc2-core-graphics = { version = "0.3", features = ["CGEvent", "CGWindow"] }
+objc2-web-kit = "0.3"
+ureq = { version = "3", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+block2 = "0.6.2"
+objc2-quartz-core = { version = "0.3.2", features = ["CALayer"] }
+
+[profile.release]
+opt-level = 2
+lto = "thin"

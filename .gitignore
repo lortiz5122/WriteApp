@@ -1,0 +1,10 @@
+.DS_Store
+app/target/
+app/dist/
+app/icon/writ.iconset/
+app/icon/*.png
+!app/icon/icon.png
+ptest/
+.venv/
+*.log
+__pycache__/
